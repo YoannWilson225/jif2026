@@ -228,3 +228,10 @@ main{max-width:960px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 60
   .an-reglage{grid-template-columns:1fr 64px 54px 64px;gap:6px}
   .an-lib{font-size:14px}.an-pm{font-size:13px}
 }
+
+/* Bouton de coupure du son, dans l'en-tete */
+.son{flex:none;width:44px;height:44px;min-width:44px;border:0;border-radius:14px;background:rgba(0,0,0,.22);color:#fff;font-size:21px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.son:active{transform:translateY(2px)}
+.son.coupe{opacity:.55}
+.chip+.son{margin-inline-start:0}
+.chip[hidden]+.son{margin-inline-start:auto}

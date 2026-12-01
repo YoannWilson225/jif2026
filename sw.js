@@ -24,6 +24,7 @@ var FICHIERS = [
   './js/data-journee.js',
   './js/data-detective.js',
   './js/store.js',
+  './js/sons.js',
   './js/journee.js',
   './js/detective.js',
   './js/animateur.js',

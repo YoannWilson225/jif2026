@@ -136,6 +136,7 @@ JF.Journee = (function () {
     var n = D.notifs[Math.floor(Math.random() * D.notifs.length)];
     var el = document.createElement('div');
     el.className = 'notif';
+    JF.sons.bip('notif');
     el.innerHTML = '<span class="app" style="background:' + n.c + '">' + esc(n.app.charAt(0)) + '</span>' +
       '<span class="txt"><b>' + esc(n.app) + '</b>' + esc(n.t) + '</span>' +
       '<button class="voir" data-act="voir">Voir</button>' +
@@ -241,7 +242,9 @@ JF.Journee = (function () {
     else if (act === 'go') lancerDevoirs();
     else if (act === 'rep') {
       if (st.bloque) return;
-      if (Number(b.dataset.v) === st.rep) { st.ok++; } else { st.faux++; }
+      var juste = Number(b.dataset.v) === st.rep;
+      if (juste) { st.ok++; } else { st.faux++; }
+      JF.sons.bip(juste ? 'ok' : 'ko');
       document.getElementById('nbOk').textContent = st.ok;
       b.closest('.choix').classList.remove('flash-ok', 'flash-ko');
       void b.offsetWidth;

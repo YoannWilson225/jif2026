@@ -300,6 +300,7 @@ JF.Detective = (function () {
     st.lettres[st.d] = d.lettre;
     st.res = { pts: pts, timeout: !!timeout };
     st.phase = 'resultat';
+    JF.sons.bip('lettre');
     render();
     window.scrollTo(0, 0);
   }
@@ -326,7 +327,8 @@ JF.Detective = (function () {
       if (mot === D.final.mot) {
         stopTimer();
         s.ouvert = true; s.gain = D.final.bonus[s.essais ? 1 : 0]; st.score += s.gain;
-      } else { s.essais++; s.erreur = true; s.pose = []; }
+        JF.sons.bip('enveloppe');
+      } else { s.essais++; s.erreur = true; s.pose = []; JF.sons.bip('ko'); }
     }
     render();
   }
@@ -338,9 +340,17 @@ JF.Detective = (function () {
     if (act === 'go') ouvrirDossier();
     else if (act === 'mot') {
       var k = Number(b.dataset.k);
-      if (typeof d.corps[k] === 'object') { s.trouves[k] = true; s.rate = false; } else s.rate = true;
+      if (typeof d.corps[k] === 'object') {
+        if (!s.trouves[k]) JF.sons.bip('ok');
+        s.trouves[k] = true; s.rate = false;
+      } else { s.rate = true; JF.sons.bip('ko'); }
       render();
-    } else if (act === 'choix') { s.reponses[s.etape] = Number(b.dataset.i); render(); }
+    } else if (act === 'choix') {
+      var i = Number(b.dataset.i);
+      s.reponses[s.etape] = i;
+      JF.sons.bip(d.etapes[s.etape].choix[i].ok ? 'ok' : 'ko');
+      render();
+    }
     else if (act === 'suite') {
       if (s.etape < d.etapes.length - 1) { s.etape++; render(); } else validerDossier(false);
     } else if (act === 'pz') {
