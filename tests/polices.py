@@ -1,16 +1,19 @@
 """Verifie : polices embarquees reellement appliquees, graisses distinctes,
 aucun appel reseau externe, service worker actif en http et absent en file://."""
-import asyncio, os, sys, subprocess, time, socket
+import asyncio, os, sys
 from pathlib import Path
 from playwright.async_api import async_playwright
 
-RACINE = Path(sys.argv[1]).resolve()
-PORT = 8731
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from outils_test import demarrer_serveur, arreter_serveur, options_lancement, port_libre
 
-def chrome():
-    for c in [os.environ.get("JF_CHROME"), r"C:\Program Files\Google\Chrome\Application\chrome.exe", "/usr/bin/google-chrome"]:
-        if c and os.path.isfile(c): return c
-    return None
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
+RACINE = Path(sys.argv[1]).resolve()
+PORT = port_libre()
 
 MESURE = """() => {
   const f = (fam, poids) => {
@@ -63,23 +66,16 @@ async def sonde(b, url, etiquette, attend_sw):
     return dict(m=m, sw=sw, erreurs=erreurs, externes=sorted(set(externes)))
 
 async def main():
-    srv = subprocess.Popen([sys.executable, str(RACINE / "serveur.py"), str(PORT)],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    for _ in range(50):
-        try:
-            socket.create_connection(("127.0.0.1", PORT), 0.2).close(); break
-        except OSError: time.sleep(0.1)
+    global PORT
+    srv, PORT = demarrer_serveur(RACINE, PORT)
     try:
         async with async_playwright() as p:
-            l = {"args": ["--no-sandbox"]}
-            c = chrome()
-            if c: l["executable_path"] = c
-            b = await p.chromium.launch(**l)
+            b = await p.chromium.launch(**options_lancement())
             rf = await sonde(b, (RACINE / "index.html").as_uri(), "OUVERTURE PAR DOUBLE-CLIC (file://)", False)
             rh = await sonde(b, f"http://127.0.0.1:{PORT}/index.html", "SERVI EN HTTP (installation PWA)", True)
             await b.close()
     finally:
-        srv.terminate()
+        arreter_serveur(srv)
 
     print("\n==================== CONTROLES ====================")
     ok = True

@@ -5,6 +5,7 @@ window.JF = window.JF || {};
 JF.Detective = (function () {
   var D = JF.DETECTIVE, esc = JF.esc;
   var st = null, timer = null;
+  var varianteImposee = null;   // uniquement pour les tests, voir forcerVariante()
 
   function stopTimer() { if (timer) clearInterval(timer); timer = null; }
 
@@ -17,12 +18,34 @@ JF.Detective = (function () {
     el.classList.toggle('pause', !!st.enPause);
     if (st.enPause) el.title = 'Chrono en pause'; else el.removeAttribute('title');
   }
-  function dos() { return D.dossiers[st.d]; }
+  /* Le dossier courant = les champs portes par le dossier (lettre, type, points,
+     qui ne changent JAMAIS d'une variante a l'autre) fusionnes avec la variante
+     tiree. C'est ce qui garantit que les 4 lettres forment toujours STOP. */
+  function dos() {
+    var d = D.dossiers[st.d];
+    var v = d.variantes[st.vari[st.d]] || d.variantes[0];
+    var o = { lettre: d.lettre, type: d.type, points: d.points };
+    for (var k in v) { if (Object.prototype.hasOwnProperty.call(v, k)) o[k] = v[k]; }
+    return o;
+  }
+
+  /* Un tirage par dossier et par partie : deux equipes voisines ne tombent pas
+     sur les memes scenarios, donc ne peuvent pas se copier. */
+  function tirerVariantes() {
+    return D.dossiers.map(function (d) {
+      if (varianteImposee != null) return Math.min(varianteImposee, d.variantes.length - 1);
+      return Math.floor(Math.random() * d.variantes.length);
+    });
+  }
+
+  // Reservee aux tests : fige la variante pour rendre un parcours reproductible.
+  function forcerVariante(n) { varianteImposee = n; }
   function maxScore() { return D.dossiers.reduce(function (s, d) { return s + d.points; }, 0) + D.final.bonus[0]; }
 
   function start(root) {
     stopTimer();
     st = { root: root, d: 0, score: 0, lettres: [], phase: 'intro', res: null, sub: null, enPause: false, reste: 0, finFn: null };
+    st.vari = tirerVariantes();
     root.onclick = onClick;
     render();
   }
@@ -110,7 +133,10 @@ JF.Detective = (function () {
   }
 
   function vueIntro() {
-    var liste = D.dossiers.map(function (d, i) { return '<li><b>Dossier ' + (i + 1) + '</b> ' + esc(d.titre) + '</li>'; }).join('');
+    var liste = D.dossiers.map(function (d, i) {
+      var v = d.variantes[st.vari[i]] || d.variantes[0];
+      return '<li><b>Dossier ' + (i + 1) + '</b> ' + esc(v.titre) + '</li>';
+    }).join('');
     return '<section class="ecran centre"><svg class="badge" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="var(--det)"/><circle cx="52" cy="52" r="24" fill="none" stroke="#fff" stroke-width="9"/><path d="M70 70l22 22" stroke="#fff" stroke-width="11" stroke-linecap="round"/></svg>' +
       '<p class="etape">Équipe ' + esc(JF.store.getPseudo()) + '</p><h1>Cyber Détectives</h1>' +
       '<p class="sous">4 dossiers de ' + Math.round(D.dureeDossier / 60) + ' minutes. Chaque dossier résolu vous donne une lettre. Avec les 4 lettres, vous ouvrez l\'enveloppe finale. Discutez, mettez-vous d\'accord, puis touchez.</p>' +
@@ -375,6 +401,8 @@ JF.Detective = (function () {
   return {
     start: start, stop: stop,
     pause: pause, reprendre: reprendre, enPause: enPause, pausable: pausable,
-    dossierSuivant: dossierSuivant
+    dossierSuivant: dossierSuivant,
+    forcerVariante: forcerVariante,
+    variantes: function () { return st ? st.vari.slice() : null; }
   };
 })();

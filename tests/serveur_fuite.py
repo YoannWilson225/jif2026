@@ -14,9 +14,17 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from outils_test import demarrer_serveur, arreter_serveur
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 RACINE = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
-PORT = 8733
-BASE = f"http://127.0.0.1:{PORT}"
+PORT = None
+BASE = None
 
 # Doivent répondre 200 : le jeu doit rester installable.
 ATTENDUS = [
@@ -59,14 +67,9 @@ def code(chemin):
 
 
 def main():
-    srv = subprocess.Popen([sys.executable, str(RACINE / "serveur.py"), str(PORT)],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    for _ in range(60):
-        try:
-            socket.create_connection(("127.0.0.1", PORT), 0.2).close()
-            break
-        except OSError:
-            time.sleep(0.1)
+    global PORT, BASE
+    srv, PORT = demarrer_serveur(RACINE)
+    BASE = f"http://127.0.0.1:{PORT}"
     ok = True
     try:
         print("--- doivent etre servis ---")
@@ -99,11 +102,7 @@ def main():
             ok = ok and bon
             print(f"  [{'OK ' if bon else 'KO '}] {m:6s} -> {st}")
     finally:
-        srv.terminate()
-        try:
-            srv.wait(timeout=10)
-        except Exception:
-            srv.kill()
+        arreter_serveur(srv)
 
     print("\nRESULTAT :", "TOUT PASSE" if ok else "ECHEC")
     sys.exit(0 if ok else 1)

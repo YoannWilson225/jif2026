@@ -40,7 +40,7 @@ main{max-width:960px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 60
 .btn.sur{background:var(--ok);box-shadow:0 4px 0 #1d6f65}
 :focus-visible{outline:3px solid var(--det);outline-offset:3px}
 .pied{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:28px}
-.lien{display:inline-block;margin-top:24px;color:var(--ink);font-weight:800}
+.lien{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;margin-top:18px;color:var(--ink);font-weight:800}
 
 /* Accueil */
 .pseudo{display:grid;gap:6px;max-width:420px;margin-bottom:8px}
@@ -257,3 +257,12 @@ main{max-width:960px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 60
 .ico{width:17px;height:17px;flex:none;fill:currentColor;margin-inline-end:10px}
 /* Pastille « en pause » du chrono : deux barres tracées en CSS */
 .cd.pause::before{content:"";display:inline-block;width:4px;height:13px;margin-inline-end:10px;background:currentColor;box-shadow:7px 0 0 currentColor;vertical-align:-2px;border-radius:1px}
+
+/* En-tête sur tablette étroite (768 px de large, portrait) : le nom de
+   l'événement passe sous le titre pour que le pseudo et le bouton son
+   restent sur la première ligne, au lieu d'y laisser un bouton tout seul. */
+@media(max-width:880px){
+  .top{gap:4px 12px}
+  .event{order:3;flex-basis:100%;margin:0}
+  .chip{margin-inline-start:auto}
+}

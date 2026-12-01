@@ -1,31 +1,30 @@
 """Le controle qui compte : on installe le service worker, on COUPE le serveur,
 puis on recharge. Le jeu doit s'afficher et rester jouable."""
-import asyncio, os, sys, subprocess, time, socket
+import asyncio, os, sys, socket, time
 from pathlib import Path
 from playwright.async_api import async_playwright
 
-RACINE = Path(sys.argv[1]).resolve(); PORT = 8732
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from outils_test import demarrer_serveur, arreter_serveur, options_lancement
 
-def chrome():
-    for c in [os.environ.get("JF_CHROME"), r"C:\Program Files\Google\Chrome\Application\chrome.exe", "/usr/bin/google-chrome"]:
-        if c and os.path.isfile(c): return c
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
+RACINE = Path(sys.argv[1]).resolve()
+PORT = None
 
 async def main():
-    srv = subprocess.Popen([sys.executable, str(RACINE/"serveur.py"), str(PORT)],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    for _ in range(50):
-        try: socket.create_connection(("127.0.0.1", PORT), .2).close(); break
-        except OSError: time.sleep(.1)
+    global PORT
+    srv, PORT = demarrer_serveur(RACINE)
     ok = True
     def ctrl(n, c, d=""):
         nonlocal ok; ok = ok and c
         print(f"  [{'OK ' if c else 'KO '}] {n}{(' — '+str(d)) if d else ''}")
     try:
         async with async_playwright() as p:
-            l = {"args": ["--no-sandbox"]}
-            c = chrome()
-            if c: l["executable_path"] = c
-            b = await p.chromium.launch(**l)
+            b = await p.chromium.launch(**options_lancement())
             ctx = await b.new_context(viewport={"width": 1024, "height": 768})
             pg = await ctx.new_page()
             erreurs = []; pg.on("pageerror", lambda e: erreurs.append(str(e)))
@@ -62,7 +61,7 @@ async def main():
             ctrl("aucune erreur JS hors ligne", not erreurs, erreurs)
             await b.close()
     finally:
-        if srv.poll() is None: srv.terminate()
+        arreter_serveur(srv)
     print("\nRESULTAT :", "TOUT PASSE" if ok else "ECHEC")
     sys.exit(0 if ok else 1)
 
