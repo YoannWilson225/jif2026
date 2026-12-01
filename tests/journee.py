@@ -52,21 +52,35 @@ SIMU = """(n) => {
   const D = JF.JOURNEE, LIBRE = 24 - D.fixe.h;
   const ent = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
-  // La repartition la plus payante, trouvee par recherche exhaustive sur les
-  // quatre jauges qui ne dependent pas du jeu de calcul mental.
-  let meilleure = null, meilleur = -1;
-  (function creuser(i, reste, h) {
-    if (i === D.activites.length) {
-      if (reste !== 0) return;
-      const r = JF.Journee.evaluer(h, { ok: 99, faux: 0, ouvertes: 0 });
-      const s = r.barres.filter(b => b.k !== 'notes').reduce((t, b) => t + b.v, 0);
-      if (s > meilleur) { meilleur = s; meilleure = Object.assign({}, h); }
-      return;
-    }
-    const a = D.activites[i];
-    for (let v = 0; v <= Math.min(a.max, reste); v++) { h[a.id] = v; creuser(i + 1, reste - v, h); }
-    h[a.id] = 0;
-  })(0, LIBRE, {});
+  // La repartition la plus payante, trouvee par recherche exhaustive.
+  //
+  // avecNotes = true cherche sur les CINQ jauges, donc en tenant compte de ce
+  // que les heures de devoirs rapportent a la jauge « notes ». C'est ce que
+  // fait un ado qui a compris tout le bareme, et c'est la seule facon de voir
+  // un bareme exploitable : une recherche qui ignore « notes » ne deplace
+  // jamais son optimum vers les devoirs, et un coefficient « travail » trop
+  // genereux lui reste donc invisible. Mesure a l'appui : avec un coefficient
+  // travail de 80, cette recherche-ci donne 13,5 % de parties a 900+, la
+  // version qui ignore « notes » en annonce 2,3 %.
+  const cherche = (avecNotes) => {
+    let meilleure = null, meilleur = -1;
+    (function creuser(i, reste, h) {
+      if (i === D.activites.length) {
+        if (reste !== 0) return;
+        const r = JF.Journee.evaluer(h, { ok: 99, faux: 0, ouvertes: 0 });
+        const gardees = avecNotes ? r.barres : r.barres.filter(b => b.k !== 'notes');
+        const s = gardees.reduce((t, b) => t + b.v, 0);
+        if (s > meilleur) { meilleur = s; meilleure = Object.assign({}, h); }
+        return;
+      }
+      const a = D.activites[i];
+      for (let v = 0; v <= Math.min(a.max, reste); v++) { h[a.id] = v; creuser(i + 1, reste - v, h); }
+      h[a.id] = 0;
+    })(0, LIBRE, {});
+    return meilleure;
+  };
+  const meilleure = cherche(true);
+  const sansNotes = cherche(false);
 
   // Joueur optimisateur : la meilleure repartition, et un jeu rapide.
   const scores = [];
@@ -85,6 +99,7 @@ SIMU = """(n) => {
 
   return {
     repartition: meilleure,
+    repartitionSansNotes: sansNotes,
     plafond: Math.round(plafond),
     p900: pct(900),
     p800: pct(800),
@@ -119,10 +134,16 @@ async def main():
         print("\n--- 900+ doit etre rare ---")
         s = await pg.evaluate(SIMU, 20000)
         rep = ", ".join(f"{k} {v}h" for k, v in s["repartition"].items() if v)
-        print(f"      repartition la plus payante : {rep}")
+        sans = ", ".join(f"{k} {v}h" for k, v in s["repartitionSansNotes"].items() if v)
+        print(f"      repartition la plus payante (bareme complet) : {rep}")
+        if sans != rep:
+            # Les deux optimums divergent : les heures de devoirs rapportent
+            # assez pour qu'un ado les reserve. Ce n'est pas un echec en soi,
+            # mais c'est le signe a surveiller quand on touche au coefficient.
+            print(f"      (en ignorant « notes » on aurait trouve : {sans})")
         print(f"      mediane optimisateur : {s['median']}   plafond absolu : {s['plafond']}")
         ctrl("le 1000 parfait est hors d'atteinte", s["plafond"] < 1000, f"plafond = {s['plafond']}")
-        ctrl("meme en optimisant, 900+ reste rare", s["p900"] < 10,
+        ctrl("meme en optimisant TOUT le bareme, 900+ reste rare", s["p900"] < 10,
              f"{s['p900']:.1f} % des parties")
         ctrl("le bareme reste atteignable (800+ possible)", s["p800"] > 20,
              f"{s['p800']:.1f} % des parties")

@@ -24,7 +24,6 @@ require('../js/store.js');
 require('../js/journee.js');
 
 var D = JF.JOURNEE;
-var TIRAGES = Number(process.argv[2]) || 40000;
 var LIBRE = 24 - D.fixe.h;
 
 function hasard(a, b) { return a + Math.random() * (b - a); }
@@ -47,8 +46,18 @@ function repartitionAuHasard() {
   return h;
 }
 
-/* La répartition qui maximise le barème, trouvée par recherche et non devinée. */
-function repartitionOptimale() {
+/* La répartition qui maximise le barème, trouvée par recherche et non devinée.
+
+   avecNotes = false : on cherche le meilleur sur les quatre jauges qui ne
+   dépendent que de la répartition. C'est l'ado qui a compris le barème des
+   heures.
+   avecNotes = true : on cherche le meilleur sur les CINQ jauges, donc en
+   tenant compte de ce que rapportent les heures de devoirs. C'est l'ado qui a
+   AUSSI compris que la jauge « notes » se nourrit de la répartition — et c'est
+   cette population-là qui dit si un coefficient « travail » est exploitable.
+   Sans elle, un réglage trop généreux sur les devoirs passe inaperçu : la
+   recherche qui ignore « notes » ne déplace jamais son optimum vers elles. */
+function repartitionOptimale(avecNotes) {
   var acts = D.activites;
   var meilleure = null, meilleurScore = -1;
   // Recherche exhaustive sur les 6 activités, somme = 16, chacune sous son max.
@@ -56,8 +65,9 @@ function repartitionOptimale() {
     if (i === acts.length) {
       if (reste !== 0) return;
       var r = JF.Journee.evaluer(h, { ok: 99, faux: 0, ouvertes: 0 });
-      var sansNotes = r.barres.filter(function (b) { return b.k !== 'notes'; });
-      var s = sansNotes.reduce(function (t, b) { return t + b.v; }, 0);
+      var retenues = avecNotes ? r.barres
+                               : r.barres.filter(function (b) { return b.k !== 'notes'; });
+      var s = retenues.reduce(function (t, b) { return t + b.v; }, 0);
       if (s > meilleurScore) { meilleurScore = s; meilleure = Object.assign({}, h); }
       return;
     }
@@ -146,22 +156,45 @@ function mesurer(nom, fabriqueH, style, n) {
   return { p900: pct(900), median: q(0.5) };
 }
 
-console.log('Durée des devoirs : ' + D.devoirs.duree + ' s   ·   blocage par notif : ' +
-            D.devoirs.blocageVoir + ' s');
+/* Le rapport est dans une fonction pour que ce fichier puisse aussi etre
+   requis comme module : un script d'exploration peut alors reutiliser le
+   VRAI modele de joueur (repartitionPlausible, performance, repartitionOptimale)
+   au lieu d'en recopier une version qui divergerait en silence. */
+function rapport(n) {
+  var TIRAGES = n || Number(process.argv[2]) || 40000;
+  console.log('Durée des devoirs : ' + D.devoirs.duree + ' s   ·   blocage par notif : ' +
+              D.devoirs.blocageVoir + ' s');
 
-var opt = repartitionOptimale();
-console.log('Répartition la plus payante (hors « notes ») : ' +
-            D.activites.map(function (a) { return a.id + ' ' + opt[a.id] + 'h'; }).join(', '));
+  var opt = repartitionOptimale(false);
+  var optC = repartitionOptimale(true);
+  var dire = function (h) {
+    return D.activites.map(function (a) { return a.id + ' ' + h[a.id] + 'h'; }).join(', ');
+  };
+  console.log('Répartition la plus payante (hors « notes ») : ' + dire(opt));
+  console.log('Répartition la plus payante (« notes » comprise) : ' + dire(optC));
 
-mesurer('Au hasard — pire cas, repartitions quelconques', repartitionAuHasard, 'normal', TIRAGES);
-mesurer('Plausible — un ado du stand', repartitionPlausible, 'normal', TIRAGES);
-mesurer('Optimisateur — il a compris le barème', function () { return opt; }, 'optimisateur', TIRAGES);
-mesurer('Parfait — barème optimal et jeu sans faute', function () { return opt; }, 'parfait', 2000);
+  mesurer('Au hasard — pire cas, repartitions quelconques', repartitionAuHasard, 'normal', TIRAGES);
+  mesurer('Plausible — un ado du stand', repartitionPlausible, 'normal', TIRAGES);
+  mesurer('Optimisateur — il a compris le barème des heures', function () { return opt; }, 'optimisateur', TIRAGES);
+  mesurer('Optimisateur complet — il a compris « notes » aussi', function () { return optC; }, 'optimisateur', TIRAGES);
+  mesurer('Parfait — barème optimal et jeu sans faute', function () { return optC; }, 'parfait', 2000);
 
-/* Le cas que signale l'organisatrice : 16 bonnes réponses. */
-var h16 = { sommeil: 7, devoirs: 1, sport: 1, famille: 2, amis: 1, ecrans: 4 };
-var r16 = JF.Journee.evaluer(h16, { ok: 16, faux: 2, ouvertes: 1 });
-console.log('\n### Le cas signalé : 16 bonnes réponses, 2 erreurs, 1 notif ouverte');
-console.log('  répartition : ' + Object.keys(h16).map(function (k) { return k + ' ' + h16[k] + 'h'; }).join(', '));
-console.log('  ' + r16.barres.map(function (b) { return b.lib + ' = ' + b.v; }).join('\n  '));
-console.log('  score total : ' + Math.round(r16.score));
+  /* Le cas que signale l'organisatrice : 16 bonnes réponses. */
+  var h16 = { sommeil: 7, devoirs: 1, sport: 1, famille: 2, amis: 1, ecrans: 4 };
+  var r16 = JF.Journee.evaluer(h16, { ok: 16, faux: 2, ouvertes: 1 });
+  console.log('\n### Le cas signalé : 16 bonnes réponses, 2 erreurs, 1 notif ouverte');
+  console.log('  répartition : ' + Object.keys(h16).map(function (k) { return k + ' ' + h16[k] + 'h'; }).join(', '));
+  console.log('  ' + r16.barres.map(function (b) { return b.lib + ' = ' + b.v; }).join('\n  '));
+  console.log('  score total : ' + Math.round(r16.score));
+
+}
+
+module.exports = {
+  rapport: rapport,
+  repartitionAuHasard: repartitionAuHasard,
+  repartitionPlausible: repartitionPlausible,
+  repartitionOptimale: repartitionOptimale,
+  performance: performance
+};
+
+if (require.main === module) rapport();

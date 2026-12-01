@@ -111,6 +111,13 @@ navigateur, avec le vrai calcul et non une copie.
 node outils/equilibrage.js 40000
 ```
 
+Cinq populations sont mesurées. La dernière ajoutée, **l'optimisateur
+complet**, cherche sa répartition en tenant compte de la jauge « notes » : sans
+elle, un barème trop généreux sur les heures de devoirs passe inaperçu, parce
+qu'une recherche qui ignore « notes » ne déplace jamais son optimum vers elles.
+Quand les deux optimums diffèrent, c'est le signe que les devoirs sont devenus
+payants — `tests/journee.py` l'affiche.
+
 Le principe du barème : viser 90 sur les cinq jauges demanderait 8 h de sommeil
 + 4 h de sport + 6 h de liens + 1 h d'écran + 3 h de devoirs, soit **22 h**. Il
 n'y en a que 16 à placer. Le maximum est donc hors d'atteinte **par
@@ -124,8 +131,9 @@ déterministe.
 
 | Population | Médiane | ≥ 800 | ≥ 900 | 1000 |
 |---|---|---|---|---|
-| Ado plausible (le stand) | ~596 | ~2,6 % | **0 %** | 0 % |
-| Optimisateur (il a compris le barème) | ~836 | ~97 % | **~2,5 %** | 0 % |
+| Ado plausible (le stand) | ~596 | ~2,8 % | **0 %** | 0 % |
+| Optimisateur (il a compris le barème des heures) | ~836 | ~97 % | **~2,6 %** | 0 % |
+| Optimisateur complet (il a compris « notes » aussi) | ~836 | ~97 % | **~2,4 %** | 0 % |
 | Barème optimal et jeu sans faute | 912 | — | — | **impossible** |
 
 Le plafond absolu est **912** : le 1000 n'existe plus. La jauge « notes » d'un
@@ -133,6 +141,38 @@ ado plausible tourne autour de 38, et ne touche jamais 100.
 
 **Si on retouche un coefficient, on relance `outils/equilibrage.js` et on
 recopie les chiffres mesurés, jamais ceux d'avant.**
+
+### Ce que le levier « notes » peut et ne peut pas faire
+
+Mesuré le 1er décembre, parce que la question revient : *remonter la médiane
+d'un ado plausible vers 700 en relevant le coefficient de « notes »*. Ce n'est
+pas possible, et il vaut mieux le savoir avant de réessayer.
+
+- **Le score est la moyenne des cinq jauges × 10.** Une jauge ne pèse donc
+  qu'un cinquième. Mesure : avec la jauge « notes » **forcée à 100 pour tout le
+  monde**, la médiane plausible plafonne à **722** et le plafond passe à 940.
+  700 est hors d'atteinte par ce levier, quel que soit le coefficient.
+- **L'optimisateur n'a que 64 points sous le plafond** (836 sur 912). Toute
+  générosité sur une jauge partagée lui en donne un cinquième aussi : amener la
+  jauge « notes » d'un ado plausible de 38 à 60 fait passer les 900+ de 2,6 % à
+  **entre 25 et 38 %** selon la route choisie (cible abaissée, ou coefficient de
+  rendement relevé).
+- **La seule route asymétrique est le terme « travail »** (heures de devoirs) :
+  l'ado plausible y marque, l'optimum des heures n'en réserve aucune. Mais elle
+  dégénère. Mesure à 40 000 tirages avec un coefficient travail de 65 :
+  jauge « notes » plausible 55, 900+ à 8,2 %, **mais 26,8 % des répartitions
+  quelconques mettent la jauge à 100** (0,1 % aujourd'hui) et le cas signalé par
+  l'organisatrice remonte de 61 à 78. C'est le défaut qu'elle avait critiqué qui
+  revient par une autre porte. **Essayé, mesuré, écarté.**
+
+Si la médiane doit vraiment monter, ce n'est pas un coefficient de jauge qu'il
+faut toucher mais **l'échelle du score de tête** : les jauges gardent leur sens
+et seul le nombre affiché est recalé par une courbe compressive. Mesure d'une
+version à deux segments (pivot sur la médiane plausible, haut calé à 920), avec
+la cible du rendement proratisée au temps non bloqué et le coefficient travail
+à 30 : **médiane plausible 718, 900+ à 8,3 %, plafond 920, jauge « notes » 51,
+jauge non saturable (2,3 %)**. C'est une décision de produit, pas un réglage :
+elle change tous les nombres que l'organisatrice a déjà vus. Non appliquée.
 
 ## Tester
 
@@ -145,7 +185,7 @@ python tests/tout.py <projet> <captures>
 |---|---|
 | `parcours.py` | parcours complet des deux jeux, **les deux variantes**, clair et sombre |
 | `variantes.py` | tirage aléatoire, parité des variantes, mot STOP et 5 réflexes intacts |
-| `journee.py` | notation (900+ rare, 1000 impossible), légende, bannières |
+| `journee.py` | notation (900+ rare **même en optimisant la jauge « notes »**, 1000 impossible), légende, bannières |
 | `animateur.py` | appui long, pause **réelle** du chrono, réglages, effacement |
 | `sons.py` | Web Audio et vibrations instrumentés, coupure du son |
 | `affichage.py` | 1024×768 et 768×1024 : débordement et cibles 44 px |
@@ -175,6 +215,13 @@ Attention au cas rencontré : retirer `stopTimer()` de la pause des Détectives
 laisse le test vert, parce que `battre()` teste déjà `enPause`. Ce n'est pas une
 mutation de comportement. Il faut muter la garde réelle.
 
+Deuxième cas, du même genre : le garde-fou « 900+ reste rare » cherchait la
+répartition la plus payante **en ignorant la jauge « notes »**. Un barème trop
+généreux sur les heures de devoirs lui restait donc invisible — il annonçait
+2,4 % quand la vraie valeur était 14,0 %. Un garde-fou qui ne cherche pas où le
+joueur va chercher ne garde rien. La recherche porte désormais sur les cinq
+jauges, dans `tests/journee.py` comme dans `outils/equilibrage.js`.
+
 ## Outils de régénération (pas nécessaires pour jouer)
 
 - `outils/polices.py` — retélécharger les woff2 (seul script qui a besoin
@@ -188,9 +235,11 @@ mutation de comportement. Il faut muter la garde réelle.
    (faux recrutement, acheteur Wave, profil de Yao, faux profil d'Awa), les
    messages, les conseils. Tout est fictif et doit le rester.
 2. **Valider la difficulté du jeu 1** : la médiane d'un ado plausible est aux
-   alentours de 596 sur 1000, et la jauge « notes » tourne autour de 38. C'est volontairement
-   exigeant. Si l'organisatrice veut des bilans plus encourageants, c'est le
-   coefficient de `notes` qu'il faut relever — en remesurant.
+   alentours de 596 sur 1000, et la jauge « notes » tourne autour de 38. C'est
+   volontairement exigeant. **Correction du 1er décembre : relever le
+   coefficient de `notes` ne suffit pas** — voir « Ce que le levier « notes »
+   peut et ne peut pas faire ». Si des bilans plus encourageants sont demandés,
+   le levier est l'échelle du score de tête, et c'est un arbitrage de produit.
 3. **Mode équipe / grand écran** : agréger le classement de plusieurs tablettes.
    Petit serveur local sur le réseau du stand, ou export/import QR. Pour
    l'instant chaque tablette a son propre classement. **Non traité.**
