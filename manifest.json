@@ -1,0 +1,50 @@
+{
+  "name": "Défis numériques — Journée ivoirienne de la famille",
+  "short_name": "Défis num.",
+  "description": "Deux jeux pour les 13-17 ans : Ma Journée 24h et Cyber Détectives. Fonctionne entièrement hors ligne.",
+  "lang": "fr",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#fff8f1",
+  "theme_color": "#ef6a1f",
+  "categories": ["education", "games"],
+  "icons": [
+    {
+      "src": "icons/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icone-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ma Journée 24h",
+      "short_name": "Journée 24h",
+      "url": "./index.html#journee",
+      "icons": [{ "src": "icons/icone-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Cyber Détectives",
+      "short_name": "Détectives",
+      "url": "./index.html#detective",
+      "icons": [{ "src": "icons/icone-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
