@@ -25,17 +25,26 @@ JF.JOURNEE = {
     maxEmpilees: 3
   },
 
+  // Notifications. « de » est la ligne en gras (qui écrit), « t » le corps du
+  // message, comme dans une vraie bannière Android. Tous les noms, comptes et
+  // chaînes sont inventés.
   notifs: [
-    { app: 'TikTok',    c: '#111',    t: '@drole225 vient de poster une vidéo. Tout le monde en parle.' },
-    { app: 'WhatsApp',  c: '#1fa855', t: 'Groupe « Les Boss » : 47 nouveaux messages' },
-    { app: 'Snapchat',  c: '#e6c700', t: 'Ta flamme avec Kevin va s\'éteindre dans 1 h !' },
-    { app: 'Instagram', c: '#c13584', t: 'awa_k et 12 autres ont aimé ta photo' },
-    { app: 'YouTube',   c: '#e62117', t: 'Nouvelle vidéo de ta chaîne préférée' },
-    { app: 'Jeu',       c: '#3b5bdb', t: 'Ton coffre gratuit est prêt. Viens le récupérer !' },
-    { app: 'WhatsApp',  c: '#1fa855', t: 'Fatou : « T\'as vu ce qui s\'est passé ?? »' },
-    { app: 'TikTok',    c: '#111',    t: 'Live en cours : 3 de tes amis regardent' },
-    { app: 'Facebook',  c: '#1877f2', t: 'Tu as 5 nouvelles notifications' }
+    { app: 'TikTok',    c: '#111',     de: '@drole225',           t: 'a publié une vidéo : « attends la fin »' },
+    { app: 'WhatsApp',  c: '#1fa855',  de: 'Les Boss · 47 messages', t: "Fatou : « T'as vu ce qui s'est passé ?? »" },
+    { app: 'Snapchat',  c: '#e6c700',  de: 'Kevin',               t: "Ta flamme va s'éteindre dans 1 h !" },
+    { app: 'Instagram', c: '#c13584',  de: 'awa_k',               t: 'et 12 autres ont aimé ta photo' },
+    { app: 'YouTube',   c: '#e62117',  de: 'Abidjan Beats',       t: 'Nouvelle vidéo : « Le son de la rentrée »' },
+    { app: 'Royaume',   c: '#3b5bdb',  de: 'Royaume Perdu',       t: 'Ton coffre gratuit est prêt. Viens le récupérer !' },
+    { app: 'WhatsApp',  c: '#1fa855',  de: 'Maman',               t: 'Tu as fini tes devoirs ?' },
+    { app: 'TikTok',    c: '#111',     de: 'Live en cours',       t: '3 de tes amis regardent' },
+    { app: 'Messenger', c: '#0084ff',  de: 'Yann',                t: 'a réagi à ton message' },
+    { app: 'Instagram', c: '#c13584',  de: 'ton_crush_225',       t: 'a commencé à te suivre' },
+    { app: 'Facebook',  c: '#1877f2',  de: 'Facebook',            t: 'Tu as 5 nouvelles notifications' },
+    { app: 'Mail',      c: '#d93025',  de: 'Lycée Les Palmiers',  t: 'Rappel : devoir de maths à rendre demain' }
   ],
+
+  // Heure affichée dans la bannière, comme sur un vrai téléphone.
+  quand: ['maintenant', 'il y a 1 min', 'il y a 2 min'],
 
   // Ce que le joueur voit quand il ouvre une notif
   scroll: ['Tu scrolles…', 'Encore une vidéo…', 'Juste une dernière…', 'Tu réponds au groupe…'],

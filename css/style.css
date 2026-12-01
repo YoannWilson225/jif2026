@@ -235,3 +235,25 @@ main{max-width:960px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 60
 .son.coupe{opacity:.55}
 .chip+.son{margin-inline-start:0}
 .chip[hidden]+.son{margin-inline-start:auto}
+
+/* Légende sous la barre 24 h */
+.legende24{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0;margin:-10px 0 20px;font-size:14px;color:var(--mute)}
+.legende24 li{display:flex;align-items:center;gap:7px}
+.legende24 b{color:var(--ink);font-weight:800}
+.legende24 .zero{opacity:.45}
+.legende24 .pastille{width:12px;height:12px;border-radius:4px;flex:none}
+.legende24 .pastille.vide{background:repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 8px);box-shadow:inset 0 0 0 1px var(--line)}
+.legende24 .reste-l b{color:var(--ko)}
+
+/* Notifications : mise en page d'une vraie bannière Android */
+.notif .txt{display:grid;gap:1px}
+.notif .n-meta{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);line-height:1.2}
+.notif .n-meta b{display:inline;font-size:12px;font-weight:800;letter-spacing:.02em;color:var(--mute);text-transform:none}
+.notif .n-meta i{font-style:normal;opacity:.7}
+.notif .n-de{font-weight:800;font-size:15px;line-height:1.25}
+.notif .n-corps{font-size:14px;line-height:1.3;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Icônes dessinées du panneau animateur (aucune dépendance aux polices) */
+.ico{width:17px;height:17px;flex:none;fill:currentColor;margin-inline-end:10px}
+/* Pastille « en pause » du chrono : deux barres tracées en CSS */
+.cd.pause::before{content:"";display:inline-block;width:4px;height:13px;margin-inline-end:10px;background:currentColor;box-shadow:7px 0 0 currentColor;vertical-align:-2px;border-radius:1px}

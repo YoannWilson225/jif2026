@@ -12,9 +12,10 @@ JF.Detective = (function () {
   function majChrono(r) {
     var el = document.getElementById('cd');
     if (!el) return;
-    el.textContent = (st.enPause ? '⏸ ' : '') + Math.floor(r / 60) + ':' + ('0' + r % 60).slice(-2);
+    el.textContent = Math.floor(r / 60) + ':' + ('0' + r % 60).slice(-2);
     el.classList.toggle('urgent', r <= 30 && !st.enPause);
     el.classList.toggle('pause', !!st.enPause);
+    if (st.enPause) el.title = 'Chrono en pause'; else el.removeAttribute('title');
   }
   function dos() { return D.dossiers[st.d]; }
   function maxScore() { return D.dossiers.reduce(function (s, d) { return s + d.points; }, 0) + D.final.bonus[0]; }
@@ -102,7 +103,8 @@ JF.Detective = (function () {
     var r = Math.max(0, Math.ceil(((st.fin || 0) - Date.now()) / 1000));
     if (st.enPause) r = Math.max(0, Math.ceil((st.reste || 0) / 1000));
     var cls = st.enPause ? ' pause' : (r <= 30 ? ' urgent' : '');
-    var chrono = st.phase === 'resultat' ? '' : '<b id="cd" class="cd' + cls + '">' + (st.enPause ? '⏸ ' : '') +
+    var chrono = st.phase === 'resultat' ? '' : '<b id="cd" class="cd' + cls + '"' +
+      (st.enPause ? ' title="Chrono en pause"' : '') + '>' +
       Math.floor(r / 60) + ':' + ('0' + r % 60).slice(-2) + '</b>';
     return '<div class="hud"><span class="hud-t">' + titre + '</span>' + chrono + enveloppes() + '<b class="pts">' + st.score + ' pts</b></div>';
   }

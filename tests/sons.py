@@ -98,8 +98,9 @@ async def main():
         await pg.wait_for_timeout(400)
         ctrl("le bouton son est dans l'en-tete", await pg.is_visible("#son"))
         bb = await pg.locator("#son").bounding_box()
-        ctrl("cible tactile d'au moins 44 px", bb["width"] >= 44 and bb["height"] >= 44,
-             f"{round(bb['width'])}x{round(bb['height'])} px")
+        # Chrome calcule en flottant : 44 px peut se lire 43.99999237.
+        ctrl("cible tactile d'au moins 44 px", bb["width"] >= 43.5 and bb["height"] >= 43.5,
+             f"{bb['width']:.2f}x{bb['height']:.2f} px")
         ctrl("le son est actif par defaut", await pg.evaluate("JF.sons.allume()"))
 
         # ---------- jeu 1 : bonne reponse, erreur, notification ----------

@@ -60,7 +60,22 @@ JF.Journee = (function () {
     }).join('');
     var reste = totalLibre() - utilise();
     if (reste > 0) blocs += '<span class="vide" style="flex:' + reste + '">' + reste + 'h</span>';
-    return '<div class="barre24" aria-label="Ta journée de 24 heures">' + blocs + '</div>';
+    return '<div class="barre24" aria-label="Ta journée de 24 heures">' + blocs + '</div>' + legende24(reste);
+  }
+
+  /* Legende sous la barre : sans elle, les couleurs ne disent rien.
+     Les activites a 0 h sont montrees en grise, pour qu'on voie ce qui manque. */
+  function legende24(reste) {
+    var items = [D.fixe].concat(D.activites).map(function (a) {
+      var h = a.id === D.fixe.id ? a.h : st.h[a.id];
+      return '<li class="' + (h ? '' : 'zero') + '">' +
+        '<span class="pastille" style="background:' + a.couleur + '"></span>' +
+        esc(a.label) + ' <b>' + h + ' h</b></li>';
+    }).join('');
+    if (reste > 0) {
+      items += '<li class="reste-l"><span class="pastille vide"></span>À placer <b>' + reste + ' h</b></li>';
+    }
+    return '<ul class="legende24">' + items + '</ul>';
   }
 
   function vueRepartir() {
@@ -137,8 +152,13 @@ JF.Journee = (function () {
     var el = document.createElement('div');
     el.className = 'notif';
     JF.sons.bip('notif');
+    var quand = D.quand[rnd(D.quand.length)];
     el.innerHTML = '<span class="app" style="background:' + n.c + '">' + esc(n.app.charAt(0)) + '</span>' +
-      '<span class="txt"><b>' + esc(n.app) + '</b>' + esc(n.t) + '</span>' +
+      '<span class="txt">' +
+        '<span class="n-meta"><b>' + esc(n.app) + '</b><i>•</i><span>' + esc(quand) + '</span></span>' +
+        '<span class="n-de">' + esc(n.de) + '</span>' +
+        '<span class="n-corps">' + esc(n.t) + '</span>' +
+      '</span>' +
       '<button class="voir" data-act="voir">Voir</button>' +
       '<button class="x" data-act="ignorer" aria-label="Ignorer">×</button>';
     box.appendChild(el);
@@ -191,13 +211,44 @@ JF.Journee = (function () {
   }
 
   /* ---------- bilan ---------- */
-  function calculer() {
-    var h = st.h;
-    var energie = h.sommeil >= 8 && h.sommeil <= 10 ? 100 : h.sommeil === 7 || h.sommeil === 11 ? 70 : h.sommeil === 6 || h.sommeil === 12 ? 45 : 20;
-    var forme = h.sport >= 2 ? 100 : h.sport === 1 ? 80 : 20;
-    var liens = clamp((h.famille + h.amis) * 25);
-    var ecrans = h.ecrans <= 2 ? 100 : clamp(100 - (h.ecrans - 2) * 17);
-    var notes = clamp(st.ok * 7 + Math.min(h.devoirs, 3) * 8 - st.ouvertes * 5 - st.faux * 2);
+  /* Notation. Fonction pure : elle ne lit que ses arguments, pour qu'on puisse
+     mesurer la distribution des scores hors du navigateur (outils/equilibrage.js).
+     h    : heures par activite      perf : { ok, faux, ouvertes } */
+  function evaluer(h, perf) {
+    var ok = perf.ok || 0, faux = perf.faux || 0, ouvertes = perf.ouvertes || 0;
+
+    /* Le principe du bareme : viser 90 sur les cinq jauges demanderait
+       8 h de sommeil + 4 h de sport + 6 h de liens + 1 h d'ecran + 3 h de
+       devoirs, soit 22 h. Il n'y en a que 16 a placer. Le maximum est donc
+       hors d'atteinte par construction, et un score eleve suppose un vrai
+       compromis plutot qu'une repartition « optimale » apprise par coeur. */
+
+    // Energie : 9 h est la cible, et l'ecart coute de plus en plus cher.
+    // Les ecrans tardifs retardent l'endormissement : ils grignotent la jauge.
+    var ecart = Math.abs(h.sommeil - 9);
+    var energie = clamp(100 - ecart * ecart * 3.4 - Math.max(0, h.ecrans - 4) * 3);
+
+    // Forme : une heure par jour fait deja beaucoup de chemin, le reste
+    // rapporte de moins en moins.
+    var FORME = [12, 52, 76, 88, 95, 99, 100];
+    var forme = FORME[Math.min(h.sport, 6)];
+
+    // Liens : il faut les deux. Quatre heures d'amis et zero de famille
+    // (ou l'inverse) ne fait pas une journee equilibree.
+    var somme = h.famille + h.amis;
+    var liens = clamp(Math.min(100, somme * 16) * ((h.famille === 0 || h.amis === 0) ? 0.6 : 1));
+
+    // Ecrans : 100 ne s'obtient qu'en dessous d'une heure de loisir.
+    var ecrans = clamp(100 - Math.pow(Math.max(0, h.ecrans - 1), 1.35) * 12);
+
+    // Notes : le rendement compte, mais la precision et la concentration
+    // aussi. 22 bonnes reponses en 40 s, c'est deja tres rapide.
+    var cible = 22;
+    var rendement = Math.min(1, ok / cible);
+    var tentes = ok + faux;
+    var precision = tentes ? ok / tentes : 0;
+    var travail = Math.min(h.devoirs, 3) / 3;
+    var notes = clamp(70 * rendement + 16 * precision + 14 * travail - 5 * ouvertes - 2 * faux);
     var barres = [
       { k: 'energie', lib: 'Énergie (sommeil)', v: energie },
       { k: 'notes',   lib: 'Notes (devoirs)',   v: notes },
@@ -207,6 +258,10 @@ JF.Journee = (function () {
     ];
     var moy = barres.reduce(function (s, b) { return s + b.v; }, 0) / barres.length;
     return { barres: barres, score: moy * 10 };
+  }
+
+  function calculer() {
+    return evaluer(st.h, { ok: st.ok, faux: st.faux, ouvertes: st.ouvertes });
   }
 
   function vueBilan() {
@@ -256,5 +311,5 @@ JF.Journee = (function () {
     else if (act === 'rejouer') start(st.root);
   }
 
-  return { start: start, stop: stop, pause: pause, reprendre: reprendre, enPause: enPause, pausable: pausable };
+  return { start: start, stop: stop, pause: pause, reprendre: reprendre, enPause: enPause, pausable: pausable, evaluer: evaluer };
 })();

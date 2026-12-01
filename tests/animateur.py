@@ -105,7 +105,18 @@ async def main():
         apres_attente = await secondes_chrono(pg)
         ctrl("le chrono est fige pendant la pause", fige == apres_attente,
              f"{fige} s puis {apres_attente} s apres 3 s d'attente")
-        ctrl("le chrono affiche le symbole pause", "\u23f8" in await pg.inner_text("#cd"))
+        # La pastille de pause est tracee en CSS (::before) et non avec un
+        # caractere : les polices embarquees n'ont pas le pictogramme, qui
+        # s'afficherait en carre vide sur la tablette.
+        marque = await pg.evaluate("""() => {
+          const e = document.getElementById('cd');
+          return { classe: e.classList.contains('pause'),
+                   barre: getComputedStyle(e, '::before').content !== 'none',
+                   infobulle: e.getAttribute('title') || '' };
+        }""")
+        ctrl("le chrono est marque en pause",
+             marque["classe"] and marque["barre"] and "pause" in marque["infobulle"].lower(),
+             str(marque))
 
         await pg.click("[data-an=pause]")
         await pg.wait_for_timeout(2000)

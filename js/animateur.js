@@ -62,6 +62,15 @@ JF.animateur = (function () {
 
   function mmss(s) { return Math.floor(s / 60) + ' min ' + ('0' + (s % 60)).slice(-2) + ' s'; }
 
+  /* Icones dessinees plutot que des caracteres : les polices embarquees ne
+     contiennent pas les pictogrammes de lecture, qui s'afficheraient en carres
+     vides sur la tablette. */
+  var ICO = {
+    pause: '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="4" height="12" rx="1.2"/><rect x="9" y="2" width="4" height="12" rx="1.2"/></svg>',
+    lire: '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>',
+    suivant: '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5v11l8-5.5z"/><rect x="11" y="2.5" width="3" height="11" rx="1.2"/></svg>'
+  };
+
   /* ---------- rendu ---------- */
   function ligneDuree(cle, libelle) {
     var v = D[cle];
@@ -78,11 +87,11 @@ JF.animateur = (function () {
     var quoi = JF.courant ? JF.esc(JF.courant.nom) : 'aucune partie en cours';
     var pause = peutPauser()
       ? '<button class="btn ' + (estEnPause() ? 'sur' : '') + '" data-an="pause">' +
-        (estEnPause() ? '▶ Reprendre le chrono' : '⏸ Mettre le chrono en pause') + '</button>'
-      : '<button class="btn" data-an="pause" disabled>⏸ Aucun chrono en cours</button>';
+        (estEnPause() ? ICO.lire + 'Reprendre le chrono' : ICO.pause + 'Mettre le chrono en pause') + '</button>'
+      : '<button class="btn" data-an="pause" disabled>' + ICO.pause + 'Aucun chrono en cours</button>';
     var saut = peutSauter()
-      ? '<button class="btn ghost" data-an="suivant">⏭ Passer au dossier suivant</button>'
-      : '<button class="btn ghost" data-an="suivant" disabled>⏭ Dossier suivant</button>';
+      ? '<button class="btn ghost" data-an="suivant">' + ICO.suivant + 'Passer au dossier suivant</button>'
+      : '<button class="btn ghost" data-an="suivant" disabled>' + ICO.suivant + 'Dossier suivant</button>';
 
     var pe = JF.pwa && JF.pwa.enPleinEcran && JF.pwa.enPleinEcran();
     var boutonsPwa = '<button class="btn ghost petit" data-an="plein">' +
