@@ -75,10 +75,11 @@
 
   function route() {
     if (enCours) { enCours.stop(); enCours = null; }
+    JF.courant = null;
     app.onclick = null; armeEffacer = false;
     var h = (location.hash || '#accueil').slice(1);
     if (JEUX[h] && !JF.store.getPseudo()) { choix = h; h = 'accueil'; }
-    if (JEUX[h]) { enCours = JEUX[h].mod; enCours.start(app); }
+    if (JEUX[h]) { enCours = JEUX[h].mod; enCours.start(app); JF.courant = { cle: h, nom: JEUX[h].nom, mod: enCours }; }
     else if (h === 'classement') { app.innerHTML = vueClassement(); app.onclick = onClassement; }
     else { JF.store.setPseudo(''); afficherAccueil(false); app.onclick = onAccueil; }
     majChip();
@@ -98,6 +99,12 @@
     if (!armeEffacer) { armeEffacer = true; app.innerHTML = vueClassement(); return; }
     JF.store.effacer(); armeEffacer = false; app.innerHTML = vueClassement();
   }
+
+  // Le panneau animateur a besoin de rafraichir l'ecran courant (classement efface).
+  JF.rafraichir = function () {
+    var h = (location.hash || '#accueil').slice(1);
+    if (h === 'classement') { armeEffacer = false; app.innerHTML = vueClassement(); }
+  };
 
   window.addEventListener('hashchange', route);
   route();

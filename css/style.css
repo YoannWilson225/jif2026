@@ -204,3 +204,27 @@ main{max-width:960px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 60
 .tuile{width:72px;height:84px;border:0;border-radius:16px;background:var(--det);color:#fff;font:800 44px "Baloo 2",sans-serif;box-shadow:0 5px 0 #006a83;cursor:pointer}
 .tuile.pris{opacity:.25;box-shadow:none}
 @media(max-width:600px){.case,.tuile{width:60px;height:70px;font-size:36px}.env-slots i{width:30px;height:34px}}
+
+/* Panneau animateur (appui long de 2 s sur le titre) */
+#titre.press{opacity:.65}
+.an-fond{position:fixed;inset:0;z-index:50;background:rgba(20,12,8,.62);display:grid;place-items:center;padding:16px;overflow:auto;overscroll-behavior:contain}
+.an-boite{background:var(--bg);color:var(--ink);border-radius:24px;padding:18px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.an-tete{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.an-tete h2{margin:0;flex:1;font-size:26px}
+.an-x{flex:none;width:48px;height:48px;min-width:48px;border:0;border-radius:14px;background:var(--line);font-size:28px;font-weight:800;cursor:pointer;line-height:1}
+.an-quoi{margin:0 0 14px;color:var(--mute);font-size:15px}
+.an-bloc{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;display:grid;gap:10px}
+.an-bloc h3{margin:0;font:800 17px/1.2 "Baloo 2",Nunito,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.an-bloc .btn{width:100%}
+.an-note{margin:0;color:var(--mute);font-size:14px}
+.an-reglage{display:grid;grid-template-columns:1fr 72px 62px 72px;gap:8px;align-items:center}
+.an-lib{font-weight:800;font-size:15px}
+.an-lib small{display:block;font-weight:400;color:var(--mute)}
+.an-pm{min-height:48px;border:2px solid var(--line);border-radius:14px;background:var(--bg);font-weight:800;font-size:15px;cursor:pointer}
+.an-pm:active{transform:translateY(2px)}
+.an-val{text-align:center;font:800 19px "Baloo 2",Nunito,sans-serif;font-variant-numeric:tabular-nums}
+.cd.pause{color:var(--warn);animation:none}
+@media(max-width:600px){
+  .an-reglage{grid-template-columns:1fr 64px 54px 64px;gap:6px}
+  .an-lib{font-size:14px}.an-pm{font-size:13px}
+}

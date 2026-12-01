@@ -26,6 +26,7 @@ var FICHIERS = [
   './js/store.js',
   './js/journee.js',
   './js/detective.js',
+  './js/animateur.js',
   './js/app.js',
   './js/pwa.js',
   './icons/icone.svg',

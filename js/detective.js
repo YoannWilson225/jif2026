@@ -7,12 +7,21 @@ JF.Detective = (function () {
   var st = null, timer = null;
 
   function stopTimer() { if (timer) clearInterval(timer); timer = null; }
+
+  /* Affiche le temps restant dans le HUD, avec la pastille de pause le cas echeant. */
+  function majChrono(r) {
+    var el = document.getElementById('cd');
+    if (!el) return;
+    el.textContent = (st.enPause ? '⏸ ' : '') + Math.floor(r / 60) + ':' + ('0' + r % 60).slice(-2);
+    el.classList.toggle('urgent', r <= 30 && !st.enPause);
+    el.classList.toggle('pause', !!st.enPause);
+  }
   function dos() { return D.dossiers[st.d]; }
   function maxScore() { return D.dossiers.reduce(function (s, d) { return s + d.points; }, 0) + D.final.bonus[0]; }
 
   function start(root) {
     stopTimer();
-    st = { root: root, d: 0, score: 0, lettres: [], phase: 'intro', res: null, sub: null };
+    st = { root: root, d: 0, score: 0, lettres: [], phase: 'intro', res: null, sub: null, enPause: false, reste: 0, finFn: null };
     root.onclick = onClick;
     render();
   }
@@ -22,12 +31,53 @@ JF.Detective = (function () {
   function lancerChrono(duree, finFn) {
     stopTimer();
     st.fin = Date.now() + duree * 1000;
+    st.finFn = finFn;              // retenu pour pouvoir relancer apres une pause
+    st.enPause = false;
+    battre();
+  }
+
+  function battre() {
     timer = setInterval(function () {
+      if (!st || st.enPause) return;
       var r = Math.max(0, Math.ceil((st.fin - Date.now()) / 1000));
-      var el = document.getElementById('cd');
-      if (el) { el.textContent = Math.floor(r / 60) + ':' + ('0' + r % 60).slice(-2); el.classList.toggle('urgent', r <= 30); }
-      if (r <= 0) { stopTimer(); finFn(true); }
+      majChrono(r);
+      if (r <= 0) { stopTimer(); st.finFn(true); }
     }, 250);
+  }
+
+  /* ---------- pause animateur ---------- */
+  function pausable() { return !!st && (st.phase === 'jeu' || st.phase === 'final') && !!st.finFn; }
+  function enPause() { return !!st && !!st.enPause; }
+
+  function pause() {
+    if (!pausable() || st.enPause) return false;
+    st.enPause = true;
+    st.reste = Math.max(0, st.fin - Date.now());   // on fige le temps restant
+    stopTimer();
+    majChrono(Math.ceil(st.reste / 1000));
+    return true;
+  }
+
+  function reprendre() {
+    if (!pausable() || !st.enPause) return false;
+    st.fin = Date.now() + st.reste;                // on repart d'ou on s'etait arrete
+    st.enPause = false;
+    battre();
+    majChrono(Math.ceil(st.reste / 1000));
+    return true;
+  }
+
+  /* Passer au dossier suivant sans attendre : on valide ce qui est fait,
+     puis on enchaine comme le bouton « Dossier suivant ». */
+  function dossierSuivant() {
+    if (!st) return false;
+    if (st.phase === 'jeu') { st.enPause = false; validerDossier(false); return true; }
+    if (st.phase === 'resultat') {
+      if (st.d < D.dossiers.length - 1) { st.d++; ouvrirDossier(); } else ouvrirFinal();
+      window.scrollTo(0, 0);
+      return true;
+    }
+    return false;
   }
 
   /* ---------- rendu ---------- */
@@ -50,7 +100,10 @@ JF.Detective = (function () {
   function hud() {
     var titre = st.phase === 'final' ? 'Enveloppe finale' : 'Dossier ' + (st.d + 1) + ' / ' + D.dossiers.length + ' · ' + esc(dos().titre);
     var r = Math.max(0, Math.ceil(((st.fin || 0) - Date.now()) / 1000));
-    var chrono = st.phase === 'resultat' ? '' : '<b id="cd" class="cd' + (r <= 30 ? ' urgent' : '') + '">' + Math.floor(r / 60) + ':' + ('0' + r % 60).slice(-2) + '</b>';
+    if (st.enPause) r = Math.max(0, Math.ceil((st.reste || 0) / 1000));
+    var cls = st.enPause ? ' pause' : (r <= 30 ? ' urgent' : '');
+    var chrono = st.phase === 'resultat' ? '' : '<b id="cd" class="cd' + cls + '">' + (st.enPause ? '⏸ ' : '') +
+      Math.floor(r / 60) + ':' + ('0' + r % 60).slice(-2) + '</b>';
     return '<div class="hud"><span class="hud-t">' + titre + '</span>' + chrono + enveloppes() + '<b class="pts">' + st.score + ' pts</b></div>';
   }
 
@@ -307,5 +360,9 @@ JF.Detective = (function () {
     else if (act === 'rejouer') { location.hash = 'accueil'; }
   }
 
-  return { start: start, stop: stop };
+  return {
+    start: start, stop: stop,
+    pause: pause, reprendre: reprendre, enPause: enPause, pausable: pausable,
+    dossierSuivant: dossierSuivant
+  };
 })();

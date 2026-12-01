@@ -4,7 +4,9 @@ window.JF = window.JF || {};
 
 JF.store = (function () {
   var CLE = 'jf-scores-v1';
+  var CLE_REG = 'jf-reglages-v1';
   var memoire = [];
+  var memoireReg = {};
   var pseudo = '';
 
   function lire() {
@@ -29,7 +31,27 @@ JF.store = (function () {
         .sort(function (a, b) { return b.score - a.score || a.date - b.date; })
         .slice(0, n || 10);
     },
-    effacer: function () { ecrire([]); }
+    effacer: function () { ecrire([]); },
+
+    /* Reglages de l'animateur (durees). Ils survivent au rechargement de la
+       tablette : l'animateur les pose une fois le matin, pas a chaque equipe. */
+    lireReglages: function () {
+      try {
+        var v = JSON.parse(localStorage.getItem(CLE_REG) || '{}');
+        return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+      } catch (e) { return Object.assign({}, memoireReg); }
+    },
+    ecrireReglage: function (cle, valeur) {
+      var r = this.lireReglages();
+      if (valeur === null) delete r[cle]; else r[cle] = valeur;
+      memoireReg = r;
+      try { localStorage.setItem(CLE_REG, JSON.stringify(r)); } catch (e) { /* memoire seule */ }
+      return r;
+    },
+    effacerReglages: function () {
+      memoireReg = {};
+      try { localStorage.removeItem(CLE_REG); } catch (e) { /* memoire seule */ }
+    }
   };
 })();
 

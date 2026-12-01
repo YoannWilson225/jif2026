@@ -20,6 +20,30 @@ JF.Journee = (function () {
   }
   function stop() { clearTimers(); if (st) st.root.onclick = null; st = null; }
 
+  /* ---------- pause animateur ---------- */
+  function pausable() { return !!st && st.phase === 'devoirs'; }
+  function enPause() { return !!st && !!st.enPause; }
+
+  function pause() {
+    if (!pausable() || st.enPause) return false;
+    st.enPause = true;
+    st.pauseDepuis = Date.now();
+    clearTimers();                 // chrono et notifications a venir
+    return true;
+  }
+
+  function reprendre() {
+    if (!pausable() || !st.enPause) return false;
+    var ecart = Date.now() - st.pauseDepuis;
+    st.t0 += ecart;                            // le temps de jeu n'avance pas en pause
+    if (st.bloqueJusqu) st.bloqueJusqu += ecart;
+    st.enPause = false;
+    st.pauseDepuis = 0;
+    timers.push(setInterval(tick, 100));
+    planifierNotif(intervalle() * (0.7 + Math.random() * 0.6));
+    return true;
+  }
+
   /* ---------- rendu ---------- */
   function render() {
     var r = st.root;
@@ -76,7 +100,8 @@ JF.Journee = (function () {
   /* ---------- phase devoirs ---------- */
   function lancerDevoirs() {
     st.phase = 'devoirs';
-    st.ok = 0; st.faux = 0; st.ouvertes = 0; st.ignorees = 0; st.bloque = false;
+    st.ok = 0; st.faux = 0; st.ouvertes = 0; st.ignorees = 0; st.bloque = false; st.bloqueJusqu = 0;
+    st.enPause = false; st.pauseDepuis = 0;
     st.t0 = Date.now();
     render();
     timers.push(setInterval(tick, 100));
@@ -84,6 +109,8 @@ JF.Journee = (function () {
   }
 
   function tick() {
+    if (st.enPause) return;
+    majVoile();
     var ecoule = (Date.now() - st.t0) / 1000, duree = D.devoirs.duree;
     var j = document.getElementById('jauge');
     if (j) j.style.width = Math.max(0, 100 - ecoule / duree * 100) + '%';
@@ -97,7 +124,7 @@ JF.Journee = (function () {
 
   function planifierNotif(delai) {
     timers.push(setTimeout(function () {
-      if (!st || st.phase !== 'devoirs') return;
+      if (!st || st.phase !== 'devoirs' || st.enPause) return;
       afficherNotif();
       planifierNotif(intervalle() * (0.7 + Math.random() * 0.6));
     }, delai));
@@ -133,17 +160,25 @@ JF.Journee = (function () {
   function ouvrirNotif(el) {
     el.remove();
     st.ouvertes++; st.bloque = true;
-    var voile = document.getElementById('voile'), n = D.devoirs.blocageVoir;
+    // Le decompte est porte par tick() et non par un interval a lui : sinon une
+    // pause animateur arreterait le chrono mais laisserait tourner le voile.
+    st.bloqueJusqu = Date.now() + D.devoirs.blocageVoir * 1000;
+    var voile = document.getElementById('voile');
     document.getElementById('voileTxt').textContent = D.scroll[rnd(D.scroll.length)];
-    document.getElementById('voileN').textContent = n;
+    document.getElementById('voileN').textContent = D.devoirs.blocageVoir;
     voile.hidden = false;
-    var t = setInterval(function () {
-      n--;
-      var vn = document.getElementById('voileN');
-      if (vn) vn.textContent = n;
-      if (n <= 0) { clearInterval(t); if (st && st.phase === 'devoirs') { st.bloque = false; voile.hidden = true; } }
-    }, 1000);
-    timers.push(t);
+  }
+
+  function majVoile() {
+    if (!st.bloque) return;
+    var reste = Math.ceil((st.bloqueJusqu - Date.now()) / 1000);
+    var vn = document.getElementById('voileN');
+    if (vn) vn.textContent = Math.max(0, reste);
+    if (reste <= 0) {
+      st.bloque = false; st.bloqueJusqu = 0;
+      var voile = document.getElementById('voile');
+      if (voile) voile.hidden = true;
+    }
   }
 
   function finDevoirs() {
@@ -218,5 +253,5 @@ JF.Journee = (function () {
     else if (act === 'rejouer') start(st.root);
   }
 
-  return { start: start, stop: stop };
+  return { start: start, stop: stop, pause: pause, reprendre: reprendre, enPause: enPause, pausable: pausable };
 })();
