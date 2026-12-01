@@ -1,9 +1,30 @@
 """Parcours complet des deux jeux (Playwright). Usage : python3 tests/parcours.py <dossier_projet> <dossier_captures>"""
-import sys, asyncio
+import sys, os, asyncio
+from pathlib import Path
 from playwright.async_api import async_playwright
-URL = "file://" + sys.argv[1] + "/index.html"
+
+RACINE = Path(sys.argv[1]).resolve()
+URL = (RACINE / "index.html").as_uri()          # file:///... correct sur Windows comme sur Linux
 OUT = sys.argv[2]
-CHROME = "/usr/bin/google-chrome"
+Path(OUT).mkdir(parents=True, exist_ok=True)
+
+# Chemin de Chrome : variable JF_CHROME, sinon premier emplacement connu, sinon le Chromium de Playwright.
+def trouver_chrome():
+    if os.environ.get("JF_CHROME"):
+        return os.environ["JF_CHROME"]
+    candidats = [
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+        os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"),
+        "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium",
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    ]
+    for c in candidats:
+        if os.path.isfile(c):
+            return c
+    return None
+
+CHROME = trouver_chrome()
 
 async def inscrire(pg, jeu, nom):
     await pg.goto(URL + "#accueil"); await pg.wait_for_timeout(200)
@@ -74,7 +95,11 @@ async def timeout(pg):
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
+        lancement = {"args": ["--no-sandbox"]}
+        if CHROME:
+            lancement["executable_path"] = CHROME
+        print("Chrome :", CHROME or "(Chromium fourni par Playwright)")
+        b = await p.chromium.launch(**lancement)
         pg = await b.new_page(viewport={"width": 1024, "height": 768})
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
