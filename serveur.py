@@ -24,7 +24,6 @@ import http.server
 import os
 import re
 import socket
-import socketserver
 import sys
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
@@ -146,9 +145,27 @@ def adresses():
     return trouvees
 
 
+class Serveur(http.server.ThreadingHTTPServer):
+    """Un fil par connexion, et une file d'attente large.
+
+    Pourquoi : à l'installation, le service worker demande les 26 fichiers du
+    jeu EN PARALLÈLE (le Promise.all de sw.js). Un serveur mono-thread avec la
+    file d'attente par défaut (5) refuse le surplus — et sw.js avale chaque
+    échec par un simple console.warn. L'installation « réussit » donc avec un
+    cache troué, voire vide, sans le moindre signe à l'écran.
+
+    Mesuré le 4 décembre, 4 installations de suite : 2 ne mettaient RIEN en
+    cache (0 fichier sur 26). Une tablette installée comme ça joue tant que le
+    portable est allumé, et meurt dès qu'on l'éteint — exactement ce que le
+    hors-ligne est censé empêcher.
+    """
+    daemon_threads = True          # pas de fil qui retient l'arrêt du serveur
+    allow_reuse_address = True     # redémarrage immédiat sans attendre TIME_WAIT
+    request_queue_size = 128       # 5 par défaut : trop peu pour 26 requêtes
+
+
 if __name__ == "__main__":
-    socketserver.TCPServer.allow_reuse_address = True
-    with socketserver.TCPServer(("0.0.0.0", PORT), Gestionnaire) as srv:
+    with Serveur(("0.0.0.0", PORT), Gestionnaire) as srv:
         print(f"Dossier servi : {RACINE}")
         print(f"Fichiers servis : {len(PERMIS)} (le reste répond 404)")
         print(f"  Sur ce poste    : http://localhost:{PORT}/")
