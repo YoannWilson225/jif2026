@@ -1,5 +1,5 @@
 """Parcours complet des deux jeux (Playwright). Usage : python3 tests/parcours.py <dossier_projet> <dossier_captures>"""
-import sys, os, asyncio
+import sys, os, re, asyncio
 from pathlib import Path
 from playwright.async_api import async_playwright
 
@@ -27,9 +27,17 @@ def trouver_chrome():
 CHROME = trouver_chrome()
 JF_MOT = "STOP"      # verifie contre les donnees au demarrage du parcours
 
+# Les anciennes variantes ne sont plus sur l'accueil : on y entre par leur
+# route (#detective-variantes), ce qui affiche le meme formulaire de nom.
+VARIANTES = "detective-variantes"
+
 async def inscrire(pg, jeu, nom):
     await pg.goto(URL + "#accueil"); await pg.wait_for_timeout(200)
-    await pg.click(f".c-{jeu}")
+    if await pg.locator(f".c-{jeu}").count():
+        await pg.click(f".c-{jeu}")
+    else:
+        await pg.goto(URL + "#" + jeu); await pg.wait_for_timeout(250)
+    assert await pg.locator("#ip").count(), f"pas de formulaire de nom pour {jeu}"
     await pg.fill("#ip", nom); await pg.click("#fp button[type=submit]"); await pg.wait_for_timeout(300)
 
 async def journee(pg):
@@ -47,8 +55,27 @@ async def journee(pg):
         if not q or await pg.is_visible("#voile"): continue
         rep = eval(q.replace(" = ?", "").replace("×", "*"))
         b = pg.locator(f".rep[data-v='{rep}']")
-        if await b.count(): await b.first.click()
+        # Une notification peut glisser par-dessus le bouton au moment precis du
+        # clic : l'interface ne promet pas qu'un bouton soit atteignable a
+        # l'instant ou on le vise, et c'est voulu — c'est tout le sujet du jeu.
+        # On ne relache rien en reessayant au tour suivant : la seule chose que
+        # ce parcours affirme, c'est qu'un joueur arrive au bilan, et c'est
+        # desormais verifie explicitement apres la boucle.
+        if await b.count():
+            try:
+                await b.first.click(timeout=2000)
+            except Exception:
+                pass
         if i == 10 and await pg.locator(".notif .voir").count(): await pg.locator(".notif .voir").first.click()
+    # Le bilan s'affiche de toute facon a la fin du chrono : l'atteindre ne
+    # prouve rien. Ce qui prouve que le joueur a reellement joue, c'est le
+    # nombre de bonnes reponses comptees, affiche dans le bilan.
+    assert await pg.locator(".jauges").count(),         "le joueur n'a jamais atteint le bilan de Ma Journee 24h en 200 tours"
+    bilan = await pg.inner_text("main")
+    m = re.search(r"(\d+) bonnes? réponses?", bilan)
+    assert m, f"le bilan n'annonce pas de bonnes reponses : {bilan[:120]!r}"
+    assert int(m.group(1)) >= 1, "aucune bonne reponse comptee : les clics n'ont pas atteint les boutons"
+    print(f"  Ma Journee 24h : {m.group(1)} bonnes reponses comptees")
     await pg.screenshot(path=f"{OUT}/j2-bilan.png", full_page=True)
 
 PLAN = """() => {
@@ -110,7 +137,7 @@ async def detective(pg, prefixe, variante=None):
     if variante is not None:
         await pg.goto(URL + "#accueil"); await pg.wait_for_timeout(200)
         await pg.evaluate(f"JF.Detective.forcerVariante({variante})")
-    await inscrire(pg, "detective", "Les Hackers Gentils")
+    await inscrire(pg, VARIANTES, "Les Hackers Gentils")
     await pg.screenshot(path=f"{OUT}/{prefixe}1-intro.png", full_page=True)
     await pg.click("[data-act=go]")
 
@@ -142,7 +169,7 @@ async def detective(pg, prefixe, variante=None):
 
 
 async def timeout(pg):
-    await inscrire(pg, "detective", "Lentes")
+    await inscrire(pg, VARIANTES, "Lentes")
     await pg.evaluate("JF.DETECTIVE.dureeDossier=2")
     await pg.click("[data-act=go]"); await pg.wait_for_timeout(3000)
     assert "Temps écoulé" in await pg.inner_text("main"), "le chrono ne coupe pas le dossier"
@@ -181,7 +208,7 @@ async def main():
         await m.goto(URL); await m.wait_for_timeout(200)
         await detective(m, "m")      # variante tiree au hasard, en mobile
         await m.emulate_media(color_scheme="dark")
-        await inscrire(m, "detective", "Nuit"); await m.click("[data-act=go]")
+        await inscrire(m, VARIANTES, "Nuit"); await m.click("[data-act=go]")
         await m.screenshot(path=f"{OUT}/m-dark.png", full_page=True)
         print("ERREURS JS :", errs)
         await b.close()

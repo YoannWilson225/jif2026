@@ -132,7 +132,10 @@ async def parcourir(pg, nom_vue, variante):
     await pg.goto(URL + "#accueil")
     await pg.wait_for_timeout(250)
     await pg.evaluate(f"JF.Detective.forcerVariante({variante})")
-    await pg.click(".c-detective")
+    # cette passe mesure les ecrans des ANCIENNES variantes, qui ne sont plus
+    # sur l'accueil : on y entre par leur route.
+    await pg.goto(URL + "#detective-variantes")
+    await pg.wait_for_timeout(250)
     await pg.fill("#ip", "Les Limiers du 225")
     await pg.click("#fp button[type=submit]")
     await pg.wait_for_timeout(300)

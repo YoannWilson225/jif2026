@@ -1,20 +1,42 @@
-/* Navigation (#accueil, #journee, #detective, #classement) et écrans d'accueil / inscription. */
+/* Navigation par hash et écrans d'accueil / inscription.
+
+   Routes :
+     #accueil                 choix du jeu, puis pseudo ou nom d'équipe
+     #detective               Cyber Détectives, VERSION OFFICIELLE du kit (par défaut)
+     #detective-variantes     anciennes variantes, gardées mais plus proposées :
+                              pas de carte sur l'accueil, on y va depuis le
+                              panneau animateur
+     #journee                 Ma Journée 24h, présenté comme bonus
+     #classement              scores de cette tablette
+
+   « surAccueil: false » suffit à retirer un jeu de l'accueil sans toucher au
+   routage : les anciennes variantes restent jouables et testées. */
 (function () {
   var app = document.getElementById('app'), chip = document.getElementById('chip');
   var esc = JF.esc, enCours = null, armeEffacer = false, choix = null;
 
   var JEUX = {
-    journee: {
-      nom: 'Ma Journée 24h', mode: 'Solo', mod: JF.Journee,
-      desc: 'Construis ta journée, fais tes devoirs pendant que ton téléphone te harcèle, et découvre ce que tes écrans te coûtent vraiment.',
-      label: 'Ton pseudo', aide: 'Un pseudo, pas ton vrai nom. Premier réflexe en ligne.', exemple: 'Ex. : NinjaDu225'
-    },
     detective: {
-      nom: 'Cyber Détectives', mode: 'En équipe', mod: JF.Detective,
-      desc: '4 dossiers, 4 lettres, 1 enveloppe finale. Faux cadeau, faux agent, profil trop bavard, compte piraté : menez l\'enquête ensemble.',
-      label: 'Nom de votre équipe', aide: 'Une tablette par équipe de 5 à 8. Inventez un nom, pas de vrais noms.', exemple: 'Ex. : Les Hackers Gentils'
+      nom: 'Cyber Détectives', mode: 'En équipe', mod: JF.DetectiveOfficiel, surAccueil: true,
+      desc: '4 dossiers, 4 lettres, 1 mot secret. Faux cadeau, faux agent, profil trop bavard, compte piraté : menez l\'enquête ensemble.',
+      label: 'Nom de votre équipe', aide: 'Une tablette par équipe de 5 à 8. Inventez un nom, pas de vrais noms.', exemple: 'Ex. : Les Hackers Gentils',
+      classement: 'detective'
+    },
+    journee: {
+      nom: 'Ma Journée 24h', mode: 'Bonus · solo', mod: JF.Journee, surAccueil: true,
+      desc: 'Pour qui finit en avance : construis ta journée, fais tes devoirs pendant que ton téléphone te harcèle, et vois ce que tes écrans te coûtent.',
+      label: 'Ton pseudo', aide: 'Un pseudo, pas ton vrai nom. Premier réflexe en ligne.', exemple: 'Ex. : NinjaDu225',
+      classement: 'journee'
+    },
+    'detective-variantes': {
+      nom: 'Cyber Détectives · anciennes variantes', mode: 'En équipe', mod: JF.Detective, surAccueil: false,
+      desc: 'Version d\'avant le kit papier, gardée pour mémoire.',
+      label: 'Nom de votre équipe', aide: 'Deux scénarios par dossier, tirés au hasard.', exemple: 'Ex. : Les Hackers Gentils',
+      classement: 'detective'
     }
   };
+  // Ordre d'affichage sur l'accueil : le jeu du kit d'abord, le bonus en dernier.
+  var ORDRE = ['detective', 'journee'];
   var CLASSEMENT = { journee: 'Ma Journée 24h · joueurs', detective: 'Cyber Détectives · équipes' };
 
   var ICONES = {
@@ -24,12 +46,13 @@
 
   function majChip() {
     var p = JF.store.getPseudo(), h = (location.hash || '').slice(1);
-    chip.hidden = !p || !JEUX[h];
-    chip.textContent = p ? (h === 'detective' ? 'Équipe : ' : 'Joueur : ') + p : '';
+    var J = JEUX[h];
+    chip.hidden = !p || !J;
+    chip.textContent = p ? (J && J.mode.indexOf('équipe') >= 0 ? 'Équipe : ' : 'Joueur : ') + p : '';
   }
 
   function vueAccueil() {
-    var cartes = Object.keys(JEUX).map(function (k) {
+    var cartes = ORDRE.map(function (k) {
       return '<button class="carte c-' + k + (choix === k ? ' choisie' : '') + '" data-jeu="' + k + '">' + ICONES[k] +
         '<span><em class="mode">' + JEUX[k].mode + '</em><b>' + JEUX[k].nom + '</b><small>' + JEUX[k].desc + '</small></span></button>';
     }).join('');
@@ -46,7 +69,7 @@
   }
 
   function vueClassement() {
-    var col = Object.keys(JEUX).map(function (k) {
+    var col = Object.keys(CLASSEMENT).map(function (k) {
       var top = JF.store.top(k, 10);
       var rows = top.length ? top.map(function (s, i) {
         return '<li><span class="rg">' + (i + 1) + '</span><span class="ps">' + esc(s.pseudo) + '</span><b>' + esc(s.score) + '</b></li>';
@@ -69,7 +92,12 @@
       e.preventDefault();
       if (!ip.value.trim()) { document.getElementById('err').hidden = false; ip.focus(); return; }
       JF.store.setPseudo(ip.value);
-      location.hash = choix;
+      // On peut DEJA etre sur le hash du jeu : c'est le cas des jeux absents de
+      // l'accueil, ou la route a renvoye vers le formulaire sans changer l'URL.
+      // Reaffecter un hash identique ne declenche aucun hashchange, donc aucune
+      // partie : il faut alors appeler la route a la main.
+      if ((location.hash || '').slice(1) === choix) route();
+      else location.hash = choix;
     });
   }
 
@@ -79,7 +107,10 @@
     app.onclick = null; armeEffacer = false;
     var h = (location.hash || '#accueil').slice(1);
     if (JEUX[h] && !JF.store.getPseudo()) { choix = h; h = 'accueil'; }
-    if (JEUX[h]) { enCours = JEUX[h].mod; enCours.start(app); JF.courant = { cle: h, nom: JEUX[h].nom, mod: enCours }; }
+    if (JEUX[h]) {
+      enCours = JEUX[h].mod; enCours.start(app);
+      JF.courant = { cle: h, nom: JEUX[h].nom, mod: enCours };
+    }
     else if (h === 'classement') { app.innerHTML = vueClassement(); app.onclick = onClassement; }
     else { JF.store.setPseudo(''); afficherAccueil(false); app.onclick = onAccueil; }
     majChip();
@@ -104,6 +135,14 @@
   JF.rafraichir = function () {
     var h = (location.hash || '#accueil').slice(1);
     if (h === 'classement') { armeEffacer = false; app.innerHTML = vueClassement(); }
+  };
+  // Le panneau animateur propose d'aller sur un jeu qui n'est pas sur l'accueil.
+  JF.allerA = function (cle) {
+    if (!JEUX[cle]) return false;
+    choix = cle;
+    location.hash = cle;
+    if ((location.hash || '').slice(1) !== cle) route();
+    return true;
   };
 
   window.addEventListener('hashchange', route);

@@ -181,7 +181,9 @@ async def main():
             await pg.goto(URL + "#accueil")
             await pg.wait_for_timeout(250)
             await pg.evaluate(f"JF.Detective.forcerVariante({v})")
-            await pg.click(".c-detective")
+            # les anciennes variantes ne sont plus sur l'accueil : on passe par leur route
+            await pg.goto(URL + "#detective-variantes")
+            await pg.wait_for_timeout(250)
             await pg.fill("#ip", f"Equipe {v}")
             await pg.click("#fp button[type=submit]")
             await pg.wait_for_timeout(300)

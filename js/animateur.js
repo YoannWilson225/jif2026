@@ -55,9 +55,13 @@ JF.animateur = (function () {
   function jeu() { return JF.courant && JF.courant.mod; }
   function peutPauser() { var m = jeu(); return !!(m && m.pausable && m.pausable()); }
   function estEnPause() { var m = jeu(); return !!(m && m.enPause && m.enPause()); }
+  /* Deux moteurs portent les Cyber Detectives : la version officielle du kit
+     (JF.DetectiveOfficiel, par defaut) et les anciennes variantes
+     (JF.Detective). On interroge le module en cours plutot que de nommer l'un
+     des deux : sinon le bouton reste gris sur le moteur qu'on a oublie. */
   function peutSauter() {
-    return !!(JF.courant && JF.courant.cle === 'detective' &&
-      JF.Detective.dossierSuivant && JF.courant.mod === JF.Detective);
+    var m = jeu();
+    return !!(m && typeof m.dossierSuivant === 'function');
   }
 
   function mmss(s) { return Math.floor(s / 60) + ' min ' + ('0' + (s % 60)).slice(-2) + ' s'; }
@@ -162,7 +166,8 @@ JF.animateur = (function () {
       if (!m) return;
       if (estEnPause()) m.reprendre(); else m.pause();
     } else if (act === 'suivant') {
-      if (peutSauter()) JF.Detective.dossierSuivant();
+      // le module en cours, pas un moteur nomme : voir peutSauter()
+      if (peutSauter()) m.dossierSuivant();
     } else if (act === 'plus' || act === 'moins') {
       regler(b.dataset.cle, D[b.dataset.cle] + (act === 'plus' ? 30 : -30));
     } else if (act === 'defauts') {

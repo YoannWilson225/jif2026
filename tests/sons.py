@@ -167,7 +167,10 @@ async def main():
         print("\n--- Cyber Detectives ---")
         await pg.goto(URL + "#accueil")
         await pg.wait_for_timeout(250)
-        await pg.click(".c-detective")
+        # les .mot cliquables sont ceux des anciennes variantes ; la version
+        # officielle emet les memes sons par JF.sons.bip().
+        await pg.goto(URL + "#detective-variantes")
+        await pg.wait_for_timeout(250)
         await pg.fill("#ip", "Equipe Son")
         await pg.click("#fp button[type=submit]")
         await pg.wait_for_timeout(300)

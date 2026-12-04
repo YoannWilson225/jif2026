@@ -9,7 +9,7 @@
    À CHAQUE MODIFICATION D'UN FICHIER DU JEU : incrémenter VERSION ci-dessous,
    sinon les tablettes déjà installées garderont l'ancienne version en cache. */
 
-var VERSION = 'jf-v1';
+var VERSION = 'jf-v2';
 
 var FICHIERS = [
   './',
@@ -21,12 +21,14 @@ var FICHIERS = [
   './fonts/baloo2-latin-ext.woff2',
   './fonts/nunito-latin.woff2',
   './fonts/nunito-latin-ext.woff2',
+  './livraison/contenu-officiel-jif2026.js',
   './js/data-journee.js',
   './js/data-detective.js',
   './js/store.js',
   './js/sons.js',
   './js/journee.js',
   './js/detective.js',
+  './js/detective-officiel.js',
   './js/animateur.js',
   './js/app.js',
   './js/pwa.js',
