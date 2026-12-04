@@ -15,6 +15,17 @@ except Exception:
 RACINE = Path(sys.argv[1]).resolve()
 PORT = None
 
+
+def fichiers_du_sw(racine):
+    """La liste de precache, LUE dans sw.js et jamais recopiee ici : si on
+    ajoute un fichier au jeu sans l'ajouter a sw.js, ce test ne s'en apercoit
+    pas, mais si sw.js le promet et ne le met pas en cache, il tombe."""
+    s = (racine / "sw.js").read_text(encoding="utf-8")
+    bloc = s.split("var FICHIERS = [", 1)[1].split("];", 1)[0]
+    noms = [l.strip().strip("',\"") for l in bloc.splitlines()
+            if l.strip().startswith(("'", '"'))]
+    return [n.replace("./", "/", 1) for n in noms]
+
 async def main():
     global PORT
     srv, PORT = demarrer_serveur(RACINE)
@@ -33,6 +44,22 @@ async def main():
             await pg.evaluate("navigator.serviceWorker.ready"); await pg.wait_for_timeout(1500)
             await pg.reload(wait_until="load"); await pg.wait_for_timeout(800)
             ctrl("service worker aux commandes", await pg.evaluate("()=>!!navigator.serviceWorker.controller"))
+
+            # Le precache demande tous les fichiers EN PARALLELE et avale chaque
+            # echec (c.add().catch dans sw.js) : une installation trouee est
+            # indiscernable d'une installation complete, sauf en comptant.
+            attendus = fichiers_du_sw(RACINE)
+            en_cache = await pg.evaluate("""async () => {
+              const noms = await caches.keys();
+              if (!noms.length) return [];
+              const c = await caches.open(noms[0]);
+              return (await c.keys()).map(r => new URL(r.url).pathname);
+            }""")
+            manquants = [f for f in attendus if f not in en_cache]
+            ctrl(f"les {len(attendus)} fichiers promis par sw.js sont en cache",
+                 not manquants,
+                 ("manque " + ", ".join(manquants[:5])) if manquants
+                 else f"{len(en_cache)} entrees")
     
             print("\n  >>> on coupe le serveur (le portable du stand s'eteint) <<<")
             srv.terminate(); srv.wait(timeout=10)
