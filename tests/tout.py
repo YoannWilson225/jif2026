@@ -32,6 +32,7 @@ SUITES = [
     ("sons.py",          "sons Web Audio, vibrations, coupure du son", False),
     ("affichage.py",     "1024x768 et 768x1024 : debordement et cibles 44 px", True),
     ("polices.py",       "polices embarquees, zero appel externe", False),
+    ("affiches.py",      "QR, affiches A4, telephone 360x740 et tablette", True),
     ("hors_ligne.py",    "le jeu tourne serveur eteint", False),
     ("serveur_fuite.py", "le serveur ne sert que les fichiers du jeu", False),
 ]

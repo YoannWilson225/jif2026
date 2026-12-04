@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Affiches à imprimer — Défis numériques</title>
+<style>
+  @font-face { font-family:"Baloo 2"; src:url("fonts/baloo2-latin.woff2") format("woff2");
+               font-weight:400 800; font-display:swap }
+  @font-face { font-family:"Nunito"; src:url("fonts/nunito-latin.woff2") format("woff2");
+               font-weight:200 1000; font-display:swap }
+  @page { size:A4; margin:0 }
+  * { box-sizing:border-box }
+  html,body { margin:0; padding:0; background:#f1ece6 }
+  body { font-family:Nunito,system-ui,sans-serif; color:#241a14 }
+  .page {
+    width:210mm; height:297mm; margin:0 auto 8mm; background:#fff;
+    padding:18mm 16mm; display:flex; flex-direction:column;
+    align-items:center; text-align:center; page-break-after:always;
+    border-top:14mm solid var(--teinte);
+  }
+  header { margin-bottom:6mm }
+  .evt { margin:0 0 4mm; font-size:11pt; font-weight:800; letter-spacing:.04em;
+          text-transform:uppercase; color:#6f6259 }
+  h1 { font-family:"Baloo 2",Nunito,sans-serif; font-size:40pt; line-height:1.05;
+        margin:0 0 3mm; color:var(--teinte) }
+  .sous { margin:0; font-size:16pt; color:#6f6259 }
+  .scanne { font-family:"Baloo 2",Nunito,sans-serif; font-size:28pt; font-weight:800;
+             margin:4mm 0 5mm }
+  .qr { width:105mm; height:105mm; display:block }
+  .url { font-family:"Baloo 2",Nunito,sans-serif; font-size:17pt; font-weight:800;
+          margin:6mm 0 0; word-break:break-all; color:#241a14 }
+  footer { margin-top:auto; width:100% }
+  .pour { font-size:15pt; font-weight:800; margin:0 0 3mm; color:var(--teinte) }
+  .note { font-size:11pt; color:#6f6259; margin:0; max-width:150mm;
+           margin-inline:auto; line-height:1.45 }
+  @media screen { body { padding:8mm 0 } .page { box-shadow:0 4px 18px rgba(0,0,0,.18) } }
+  @media print { body { background:#fff } .page { margin:0; box-shadow:none } }
+</style>
+</head>
+<body>
+<!-- Imprimer en A4, sans marges ajoutees par le navigateur, une page par jeu.
+     Base du site : https://yoannwilson225.github.io/jif2026/ -->
+
+  <section class="page" style="--teinte:#5b6ee1">
+    <header>
+      <p class="evt">Journée Ivoirienne de la Famille · 5 décembre 2026</p>
+      <h1>Mes écrans et moi</h1>
+      <p class="sous">Qui pilote ma vie ?</p>
+    </header>
+    <p class="scanne">Scanne pour jouer</p>
+    <img class="qr" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgQAAAIEAQMAAABczKTVAAAABlBMVEVbbuH///+LUYiYAAACmklEQVR42u2dQW7FIAxErV6A+9+SG1BVJHiGRPqquqnMQ100KX0L9EdmbMyP8cfRAwIECBAgQIAA4VxCjzXm62gjf5/v55z2mNy/4q8DAoT/RgjT1y2T+eGfApnSWO8fk1lJCHV10a+g8POLBIv1eAmk+WR0AeEQXcxNlOyXcmc19YIuIJwZLyKWBK5xhwziBYRD/YXY6rl3WmMJB38B4RBd5GP//OP/y0pCKKoLHysHFXdKao8UlullJSGU1cUyDjMBpaFhaWRZjDQX6AJC9XiRYeLO014WY4nFSxvoAkL9eHHLIXXRPQElL92qs5IQ6vruFSOaHALpYRGkZwU8owa6gFDdd2+OYwsfaTTakMDBSkIo7rszFtz1bquASymcfRSEQ3RxPXbz3UsCOd/Ph6ALCJX3UVuGdhmN5qFEjp2jCwjlfbf2XFzqGHlEKjdOLwduWUkIZXURr11InoO6PHiz+egCQm1dZAIqQrO1obW/lw0YKwmhrr8YaSKeTaxpKCSOkKeFUF4XW4Y2D4E8pBGaqkIXEA7w3dlnsV2q4O3e1C8gHBQvuv9B693NChycj4Jwju9OB7FU0CSUSBHcUlLoAkLpfZT2X0T48Q9pUNrblNAFhMLxQkrbu8XoVuzjHAiEc/yFNevpzVHNO5X0DXlaCIfoQrOyTxVsNgR/AeGAfVRWvbdTH9qXsd0cgi4g1I4XXvUOv4fTbgUZw7dbrCSEuvFCt0/P5laNEdvVB+gCQl1d6BWCsRXv/Oac/WJzdAGhsC76Wzjo5sG3yILvhnCQLvQQlDd0TyeujgNdQDhHF/nJl/a9KYqs7qELCEf5ix52e7knbDUxhS4glNeFPtpXI306eY4uIJTVBd+/CQECBAgQIECA8GvCN+aFl3RQb2J4AAAAAElFTkSuQmCC"
+         alt="QR code vers le jeu Mes écrans et moi">
+    <p class="url">yoannwilson225.github.io/jif2026/#ecrans</p>
+    <footer>
+      <p class="pour">Sur ton téléphone, en solo</p>
+      <p class="note">Aucun compte, aucune inscription. On te demande seulement
+        un pseudo ou un nom d'équipe — jamais ton vrai nom.</p>
+    </footer>
+  </section>
+  <section class="page" style="--teinte:#008fb0">
+    <header>
+      <p class="evt">Journée Ivoirienne de la Famille · 5 décembre 2026</p>
+      <h1>Cyber Détectives</h1>
+      <p class="sous">4 dossiers, 4 lettres, 1 mot secret</p>
+    </header>
+    <p class="scanne">Scanne pour jouer</p>
+    <img class="qr" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgQAAAIEAQMAAABczKTVAAAABlBMVEUAj7D///+LHfYEAAACh0lEQVR42u2dUW6FQAhFSTcw+9/l7MD25Slc0KZp+tPAMU2jRs+H8QYuMD47/rhtgwABAgQIECBAmEvY5ttrf53nv3Z8X2+Ji1+HH/bXDQKE/0awpK+3HOwljfd/l4mfLBejCwiddbHN3/l4//d5wRk4jnweXUCYpIuIESsnWp5WoQsI03QhbuItBI8U34iIJwlhgL/Yl/V2dZglaeAvIIzRRRzun//yvTxJCE11kTe3EucVSxKqe2UYXUDoq4s4XpI7ienQDCplX+gCQmt/obEjBOKBQ6KGug90AaF5HrUtOetSobpKte7K8RcQ+seL0qEQXSR7fvUviBcQ5uRRdnW3NUwk4ZiIZaELCP3zKE+T3nEhDsVllH10AaF3vNBY8Fi2rfXbhb+AMMJfnGHishhRfcpm3B03uoAwIV749Gy8/KoUnQNR640uILT33VKMCruda1C18Y0uIPT2FysXpnx6MItCFy6hCwiddeF9vZVefu1rpPlzL+eiCwi9daEW4z4Wpa5cXQa6gNA9XkSw2KlzF1eqxaB/AWGALtIaVd05JKfKisBfQBjhL9RZHGl6tliM8OPoAsIA361rVEtalUx3GibkSUJoqotdl1cU35GixpGXYKALCH11Ub+QY8lcJE+xyy08SQh9dVG6dbcpwbpGg/UXEIboYuWGXRmUKncRLyAM8d3ls8wr1Z3y2lXW60GY4bslEGhE0ClBK71v6lEQBuRR6qbDdK/joWC7mY+CMEMXO8WI1ON+vCsWa/AkIYzQRfq8f3HisiiDeAFhXLzYVmcIzbS1Rz0KwkR/YXX2Q+VgfIcTwgxdPIYPuy++KJPn6AJCY13w+5sQIECAAAECBAi/JnwCIM669vKporMAAAAASUVORK5CYII="
+         alt="QR code vers le jeu Cyber Détectives">
+    <p class="url">yoannwilson225.github.io/jif2026/#detective</p>
+    <footer>
+      <p class="pour">En équipe, sur la tablette</p>
+      <p class="note">Aucun compte, aucune inscription. On te demande seulement
+        un pseudo ou un nom d'équipe — jamais ton vrai nom.</p>
+    </footer>
+  </section>
+</body>
+</html>
