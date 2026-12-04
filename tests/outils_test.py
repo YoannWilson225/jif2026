@@ -9,10 +9,12 @@ et surtout il apprend a ne plus croire les tests.
 Ici : un port libre a chaque fois, et un demarrage qui echoue bruyamment
 plutot que de laisser le test se planter plus loin sur une erreur illisible.
 """
+import collections
 import os
 import socket
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -35,14 +37,31 @@ def demarrer_serveur(racine, port=None, attente=15.0):
     proc = subprocess.Popen(
         [sys.executable, str(racine / "serveur.py"), str(port)],
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+
+    # On VIDE le tuyau en continu. Sans ca, le journal d'acces de serveur.py
+    # remplit le tampon du tuyau (~64 Ko sous Windows) et le serveur se bloque
+    # en ecriture au milieu du test : les requetes suivantes ne sont plus
+    # servies, et l'echec ressemble a un defaut du jeu. Observe le 4 dec. : un
+    # test qui rechargeait la page 30 fois de suite ne recevait plus rien du
+    # serveur, et le meme test avec le tuyau vide passait. Le nombre exact de
+    # lignes qui remplit le tampon n'a PAS ete mesure.
+    proc.journal = collections.deque(maxlen=300)
+
+    def _vider():
+        try:
+            for ligne in proc.stdout:
+                proc.journal.append(ligne.rstrip())
+        except Exception:
+            pass
+
+    proc.fil_journal = threading.Thread(target=_vider, daemon=True)
+    proc.fil_journal.start()
     fin = time.time() + attente
     while time.time() < fin:
         if proc.poll() is not None:
-            sortie = ""
-            try:
-                sortie = proc.stdout.read() or ""
-            except Exception:
-                pass
+            # le fil de lecture a deja tout avale : on relit son tampon
+            proc.fil_journal.join(timeout=1.0)
+            sortie = "\n".join(proc.journal)
             raise RuntimeError(
                 f"serveur.py s'est arrete tout de suite (code {proc.returncode}).\n{sortie}")
         try:
