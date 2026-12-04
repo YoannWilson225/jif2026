@@ -122,8 +122,64 @@ répond 404 pour `outils/`, `tests/`, l'historique git. **GitHub Pages sert tout
 le dépôt** — il n'y a donc pas de secret à y mettre. C'est assumé ici : le
 dépôt est public et tout le contenu est fictif.
 
-À chaque mise en ligne, **incrémenter `VERSION` dans `sw.js`**, sinon les
-tablettes déjà installées gardent l'ancienne version en cache.
+À chaque mise en ligne, **incrémenter `VERSION` dans `sw.js`**. Trois
+mécanismes se répartissent le travail, et il vaut la peine de savoir lequel
+fait quoi — j'ai d'abord attribué le résultat au mauvais :
+
+1. **`cache: 'reload'`** sur chaque `c.add()` : les fichiers du nouveau cache
+   sont pris sur le réseau, pas dans le cache HTTP du navigateur.
+2. **`VERSION`** : un nom de cache neuf, donc une installation propre.
+3. **`caches.delete(n)` dans `activate`** : la suppression de l'ancien cache.
+
+**Le point 3 est indispensable, pas de l'hygiène.** Le gestionnaire `fetch`
+utilise `caches.match(r, ...)` — la forme **globale**, qui cherche dans *tous*
+les caches de l'origine. Tant que l'ancien cache existe, il **masque** le
+nouveau et le jeu continue de servir l'ancien contenu, même avec le nouveau
+service worker aux commandes. Vérifié le 4 déc. en neutralisant ce seul
+`caches.delete` : cache `['jf-v1', 'jf-v3']`, service worker neuf aux
+commandes… et l'accueil toujours à deux jeux.
+
+**Conséquence pour toute modification du gestionnaire `fetch` :** si on passe
+un jour à `caches.open(VERSION).then(c => c.match(r))`, le masquage disparaît
+et le point 3 devient facultatif. Tant qu'on garde le `caches.match` global,
+ne jamais toucher à la boucle de suppression.
+
+**La bascule prend deux ouvertures, pas une.** Mesuré le 4 déc. sur le vrai
+scénario (un cache `jf-v1` garni de 23 fichiers, puis la mise en ligne de
+`jf-v3`) : la première ouverture installe le nouveau service worker en
+arrière-plan, la seconde l'affiche, et l'ancien cache est supprimé. Un
+rechargement trop rapide **annule** l'installation en cours : à 700 ms entre
+deux rechargements elle n'aboutit jamais, à 3 s oui. C'est écrit en clair dans
+`docs/JOUR-J.md`, parce que c'est le genre de détail qui fait croire à une
+panne un matin d'événement.
+
+## Le précache est parallèle — le serveur doit suivre (4 déc.)
+
+`sw.js` demande les 26 fichiers du jeu **en parallèle** (`Promise.all`), et
+`c.add(...).catch(...)` avale chaque échec par un simple `console.warn`. Une
+installation trouée est donc **indiscernable** d'une installation complète :
+la page s'affiche, le jeu marche tant que le serveur tourne, et il meurt dès
+qu'on l'éteint. C'est exactement ce que le hors-ligne est censé empêcher.
+
+`serveur.py` était un `socketserver.TCPServer` **mono-thread**, file d'attente
+par défaut de 5. Mesure : **2 installations sur 4 ne mettaient RIEN en cache**
+(0 fichier sur 26), sans le moindre signe à l'écran. Après passage en
+`ThreadingHTTPServer` avec `request_queue_size = 128` : **6 sur 6, 26/26**.
+`serveur_fuite.py` reste vert — la liste blanche n'a pas bougé.
+
+Deux garde-fous en sont sortis :
+
+- **`tests/hors_ligne.py` compare le cache à la liste de `sw.js`**, lue dans le
+  fichier et jamais recopiée. Vérifier que le jeu démarre ne suffisait pas : un
+  trou sur `baloo2-latin-ext.woff2`, une icône ou le manifeste passait vert.
+  Assertion vue rouge sous deux mutations du précache avant d'être acceptée.
+- **`tests/outils_test.py` vide le journal du serveur en continu.** Il lançait
+  `serveur.py` avec `stdout=PIPE` sans personne pour lire : une fois le tuyau
+  plein (~64 Ko sous Windows), le serveur **se bloque en écriture au milieu du
+  test** et cesse de répondre. L'échec ressemble alors à un défaut du jeu —
+  deux diagnostics perdus là-dessus avant de le voir. C'est une cause
+  **plausible** de l'instabilité de `polices.py`, à reconfirmer en rejouant,
+  pas à décréter.
 
 ## Conventions
 

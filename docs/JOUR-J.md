@@ -20,8 +20,23 @@ Les jeunes n'ont rien à installer : ils scannent l'affiche et ça s'ouvre.
    il s'ouvre en plein écran, sans barre d'adresse, et les jeunes ne peuvent
    pas partir ailleurs.
 
+4. **Vérifier que l'accueil montre bien les TROIS jeux** : « Mes écrans et
+   moi », « Cyber Détectives », et « Ma Journée 24h » marqué *Bonus*.
+
 **Faire ça tablette par tablette. Ça demande le réseau une seule fois.** Après,
 le jeu marche même sans réseau du tout.
+
+> ### Si l'accueil ne montre que deux jeux
+>
+> La tablette a été installée avant la dernière mise à jour. Elle se met à jour
+> toute seule, mais seulement à la **deuxième ouverture** : la première
+> télécharge la nouvelle version en arrière-plan, la seconde l'affiche.
+>
+> **Quoi faire** : laisser le jeu ouvert cinq secondes, le fermer, le rouvrir.
+> Les trois jeux sont là.
+>
+> **Ne pas enchaîner les ouvertures trop vite** : si on ferme tout de suite, le
+> téléchargement repart de zéro et rien ne change. Vérifié le 4 décembre.
 
 Pendant qu'on y est, sur chaque tablette :
 

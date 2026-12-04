@@ -39,6 +39,12 @@ et se lance en plein écran depuis l'icône.
 **À faire la veille, tablette par tablette.** L'installation demande le réseau
 une seule fois.
 
+Vérifier que l'accueil montre bien **les trois jeux**. S'il n'en montre que
+deux, la tablette garde une version précédente : **la mise à jour s'applique à
+la deuxième ouverture**, la première se contentant de la télécharger en
+arrière-plan. Fermer, rouvrir. Ne pas enchaîner trop vite — un rechargement
+moins d'une seconde après le précédent annule l'installation en cours.
+
 ### 3. Sans réseau du tout : double-cliquer sur `index.html`
 
 Rien à installer, aucun réseau. C'est le **plan de repli** et il doit toujours
@@ -53,7 +59,10 @@ python serveur.py
 ```
 
 Le script affiche une adresse du type `http://192.168.1.12:8000`, à ouvrir sur
-les tablettes. Par sécurité, `serveur.py` ne sert **que** les fichiers du jeu :
+les tablettes. Il sert **un fil par connexion** : à l'installation, le service
+worker demande les 26 fichiers du jeu en parallèle, et la version mono-thread
+en perdait une partie **en silence** — 2 installations sur 4 ne mettaient rien
+en cache du tout. Par sécurité, `serveur.py` ne sert **que** les fichiers du jeu :
 l'historique git, les tests et les outils répondent 404, parce que le wifi d'un
 événement n'est pas un réseau de confiance. (GitHub Pages, lui, sert tout le
 dépôt — qui est public et entièrement fictif.)
@@ -151,8 +160,9 @@ des trois jeux et des anciennes variantes, les réponses attendues de chaque
 dossier, les effets des compteurs comparés au fichier source, la composition du
 fil de vidéos, la notation de Ma Journée 24h, le panneau animateur, les sons,
 l'affichage en 1024×768, 768×1024, 360×740 et 740×360, les polices, le
-fonctionnement hors ligne serveur éteint, le fait que `serveur.py` ne laisse
-rien fuiter, et le site publié.
+fonctionnement hors ligne serveur éteint **et la complétude du cache** (les
+26 fichiers promis par `sw.js`), le fait que `serveur.py` ne laisse rien
+fuiter, et le site publié.
 
 Il faut Playwright (`pip install playwright`) et Chrome. Le chemin de Chrome est
 détecté automatiquement ; la variable `JF_CHROME` permet de le forcer.
@@ -166,6 +176,12 @@ regénérer les QR, le jeu n'en dépend pas.
 - `polices.py` peut échouer sur « service worker actif au 2e chargement » :
   l'enregistrement du service worker n'est pas instantané. **Rejouer la suite
   seule** avant de conclure à une régression.
+
+  *Mise à jour du 4 déc. :* une cause racine **plausible** a été trouvée et
+  corrigée — `tests/outils_test.py` laissait le journal de `serveur.py` remplir
+  un tuyau que personne ne lisait, et le serveur se bloquait en écriture au
+  milieu du test. À confirmer en rejouant : si `polices.py` rougit encore, la
+  consigne ci-dessus tient toujours.
 - Dans `parcours.py`, la boucle de calcul mental de Ma Journée 24h peut viser un
   bouton qu'une notification recouvre à cet instant. Le clic est réessayé au
   tour suivant ; ce qui est vérifié, c'est le nombre de bonnes réponses comptées
