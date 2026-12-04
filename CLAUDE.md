@@ -5,6 +5,26 @@ l'événement des 5-6 décembre. Tout fonctionne de bout en bout et la suite de
 tests couvre les deux jeux. Il reste des arbitrages à faire valider par
 l'organisatrice (voir « Reste à faire »).
 
+## Le dispositif réel (arrêté le 4 décembre, le soir)
+
+**Il n'y a pas de tablette.** Un portable, **un seul vidéoprojecteur**, et tout
+le reste du parcours sur papier. Ce qui en découle, et qui change la lecture de
+tout le reste de ce fichier :
+
+- **Le vidéoprojecteur est le seul écran du jeu.** Le mode grand écran n'est
+  plus un accessoire, c'est le mode normal.
+- **Les deux jeux se jouent collectivement** : l'animateur tient la souris, les
+  équipes écrivent sur papier, on compare. Un seul passage par salle.
+- **Le kit papier porte le parcours**, l'écran montre ce que le papier rend
+  mou : les six signes du SMS qui s'allument (dossier 1), le profil de Nina
+  qu'on fouille (dossier 3).
+- **Le QR et le mode solo restent** mais ne sont plus un maillon : tous les
+  jeunes n'ont pas un téléphone avec du forfait. À présenter comme « à refaire
+  chez toi ».
+- **Le chemin d'installation recommandé est la clé USB + double-clic sur
+  `index.html`.** C'est ce qui rend la contrainte `file://` ci-dessous non
+  négociable : ce n'est plus le plan de repli, c'est le plan principal.
+
 ## Contraintes à respecter
 
 - **Hors ligne obligatoire** : les tablettes n'auront peut-être pas de wifi. Ni
@@ -33,8 +53,9 @@ l'organisatrice (voir « Reste à faire »).
 - **Ma Journée 24h = solo** : pseudo, puis « Joueur suivant » ramène à l'accueil
   et efface le pseudo.
 - **Cyber Détectives = équipe** : un nom d'équipe, 4 dossiers de 4 min
-  (`dureeDossier`), enveloppe finale de 2 min (`dureeFinal`). Les tablettes sont
-  confirmées.
+  (`dureeDossier`), enveloppe finale de 2 min (`dureeFinal`). **Les tablettes
+  étaient confirmées le 1er déc. ; elles ne le sont plus — voir « Le dispositif
+  réel » en tête de fichier.** Les équipes jouent donc au vidéoprojecteur.
 - Référence contenu : le document JIF 2026 (4 dossiers et 5 réflexes cyber
   repris tels quels). Son jeu « Mes écrans et moi » (5 situations, 3 cartes,
   4 compteurs, fil de vidéos) n'est PAS repris dans Ma Journée 24h. C'est à
@@ -108,6 +129,49 @@ projecteur y reste toute la matinée.
 titres au lieu de les agrandir — c'est l'erreur commise au premier essai, vue
 seulement en mesurant à l'écran (48 px → 45 px). Les valeurs actuelles donnent
 48 px → 67,6 px à 1024 px de large.
+
+## Le vidéoprojecteur, mesuré (4 déc. au soir)
+
+`outils/projecteur.py` mesure les 14 écrans les plus denses des deux jeux en
+mode grand écran, à 1024×768, 1280×720 et 1920×1080. Il **mesure**, il
+n'affirme rien : `tout.py` ne le lance pas. Un écran qui défile n'est pas un
+bug, c'est une information à donner aux animateurs.
+
+**Ce qui va bien :** aucun débordement horizontal, sur aucune des trois
+largeurs. Les `clamp()` plafonnent — `h1` à 78 px, `.situation-t` à 52 px. La
+crainte d'un `h1` à 127 px à 1920 était infondée : c'est le `max` du `clamp`
+qui décide, pas le `vw`.
+
+**Le vrai point faible est vertical.** À 1280×720, **13 écrans sur 14** sont
+plus hauts que l'écran. À 1920×1080, 7 sur 14. Les pires : les consignes de
+« Mes écrans et moi » (1550 px), ranger les 5 cartes du dossier 4 (1603 px),
+les 7 cartes du dossier 4 (1513 px). Sur une tablette tenue en main, scroller
+est naturel ; projeté devant quinze personnes, c'est de la friction réelle.
+
+### Le correctif évident est un piège — ne pas le faire
+
+La cause est `.cartes-a{display:grid;gap:10px}` : **une seule colonne**. Passer
+le grand écran en deux colonnes halverait la hauteur des dossiers 2 et 4.
+
+**Ne pas le faire pour le dossier 4.** Sa tâche est de **ranger 5 cartes dans
+l'ordre**. En deux colonnes, l'ordre de lecture devient ambigu (de haut en bas
+ou de gauche à droite ?) : on échangerait un problème de défilement contre un
+problème de compréhension, sur la seule épreuve du jeu où l'ordre est la
+réponse. C'est pire.
+
+Si on veut gagner de la hauteur un jour, les pistes propres sont : élargir
+`.grand-ecran .ecran` (bridé à 1400 px, donc 520 px perdus à 1920) et resserrer
+le rythme vertical **sous `.grand-ecran` uniquement**. Les deux demandent de
+remesurer avec `outils/projecteur.py` — et le grand écran est mince côté tests,
+donc ça ne se fait pas la veille au soir. **Décision du 4 déc. : rien changé,
+écrans concernés documentés dans `docs/JOUR-J.md`.**
+
+### Une cible sous 44 px, bénigne
+
+La mesure signale `a.brand 210×27` sur tous les écrans : c'est le lien du titre
+dans l'en-tête, celui dont l'appui long de 2 s ouvre le panneau animateur. Ce
+n'est pas une commande de jeu, et les suites existantes ne le voient pas parce
+qu'elles ciblent `main`. À ne pas confondre avec une régression.
 
 ## En ligne
 
@@ -390,13 +454,13 @@ jauges, dans `tests/journee.py` comme dans `outils/equilibrage.js`.
    le levier est l'échelle du score de tête, et c'est un arbitrage de produit.
    **Tranché le 4 décembre : on ne change rien avant l'événement.** À
    reprendre après le 5 décembre, pas avant.
-3. **Agréger le classement de plusieurs tablettes.** Le **grand écran** est
-   fait (panneau animateur, 4 déc.) ; l'agrégation **non**. Chaque tablette
-   garde son propre classement. Quatre groupes tournent sur les mêmes
-   tablettes : soit on efface entre deux groupes (le panneau le fait), soit on
-   cumule, et alors il faut réunir les 2-3 tablettes d'une même salle — ça
-   demande un petit serveur local ou un export/import par QR. **Non traité, et
-   c'est le manque le plus visible le jour J.**
+3. ~~**Agréger le classement de plusieurs tablettes.**~~ **Sans objet depuis le
+   4 décembre au soir : il n'y a plus de tablette.** Tout se joue sur un seul
+   portable, donc les quatre groupes partagent déjà le même classement — il
+   suffit de **ne pas l'effacer** entre deux groupes pour avoir le palmarès de
+   la matinée. Je l'ai signalée trois fois comme « le manque le plus visible du
+   jour J » ; elle a disparu avec le matériel, pas avec du code. **Ne pas la
+   reprendre par réflexe.**
 4. **Écran animateur, suite** : statistiques anonymes du stand (nombre de
    parties, score moyen). Le panneau existe, les statistiques non. **Non traité.**
 5. **Empêcher la sortie accidentelle du navigateur** : le plein écran est en

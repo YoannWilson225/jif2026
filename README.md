@@ -1,8 +1,15 @@
 # Défis numériques — Journée ivoirienne de la famille (samedi 5 décembre 2026)
 
-Trois jeux sur tablette ou sur téléphone pour le parcours ados 13-17 ans.
-Environ 60 jeunes, 4 groupes de 15, 4 salles, 6 animateurs. Chaque jeu dure
-30 min : 5 min de consignes, 18 min de jeu, 5 min d'échanges, 2 min de synthèse.
+Trois jeux pour le parcours ados 13-17 ans. Environ 60 jeunes, 4 groupes de 15,
+4 salles, 6 animateurs. Chaque jeu dure 30 min : 5 min de consignes, 18 min de
+jeu, 5 min d'échanges, 2 min de synthèse.
+
+**Le dispositif, arrêté le 4 décembre : pas de tablette.** Un portable, un
+vidéoprojecteur, et le reste sur papier. Les jeux se jouent donc **au
+vidéoprojecteur, collectivement** : l'animateur tient la souris, les équipes
+écrivent leurs réponses sur papier. Le kit papier porte le parcours ; l'écran
+sert à montrer ce que le papier ne montre pas bien — les six signes du SMS qui
+s'allument, le profil de Nina qu'on fouille.
 
 **Le jeu est en ligne : <https://yoannwilson225.github.io/jif2026/>**
 
@@ -14,8 +21,8 @@ de jeu.
 
 | Jeu | Mode | Déroulé |
 |---|---|---|
-| **Mes écrans et moi**<br>*Qui pilote ma vie ?* | Solo sur téléphone **ou** en équipe sur tablette — le mode est choisi au démarrage | 1. Les 4 consignes et les 4 compteurs (Temps, Bien-être, Confiance, Autonomie), à 3 jetons chacun. 2. Cinq situations, choix A/B/C, les compteurs bougent, puis « Pourquoi ce choix ? ». 3. Le fil de vidéos sur 3 tours — chaque vidéo coûte 10 minutes, et la carte « Je ferme l'application » est posée là depuis le début. 4. Bilan : aucun compteur à zéro. |
-| **Cyber Détectives** | En équipe de 5 à 8, une tablette par équipe | 4 dossiers de 4 min, chacun donne une lettre. 1. Le faux cadeau : repérer 4 signes sur 6 dans un SMS. 2. Le faux agent : la bonne carte, puis vrai/faux. 3. Le profil trop bavard : 4 informations, puis la publication qui pose problème. 4. Le compte piraté : retirer 2 cartes, ranger les 5 autres. Puis l'enveloppe finale : les 4 lettres forment **STOP**, et un diplôme au nom de l'équipe. |
+| **Mes écrans et moi**<br>*Qui pilote ma vie ?* | **Toute la salle au vidéoprojecteur** (le mode équipe). Le mode solo existe toujours, pour un téléphone via le QR | 1. Les 4 consignes et les 4 compteurs (Temps, Bien-être, Confiance, Autonomie), à 3 jetons chacun. 2. Cinq situations, choix A/B/C, les compteurs bougent, puis « Pourquoi ce choix ? ». 3. Le fil de vidéos sur 3 tours — chaque vidéo coûte 10 minutes, et la carte « Je ferme l'application » est posée là depuis le début. 4. Bilan : aucun compteur à zéro. |
+| **Cyber Détectives** | **Toute la salle au vidéoprojecteur**, divisée en équipes de 5 à 8 qui écrivent sur papier | 4 dossiers de 4 min, chacun donne une lettre. 1. Le faux cadeau : repérer 4 signes sur 6 dans un SMS. 2. Le faux agent : la bonne carte, puis vrai/faux. 3. Le profil trop bavard : 4 informations, puis la publication qui pose problème. 4. Le compte piraté : retirer 2 cartes, ranger les 5 autres. Puis l'enveloppe finale : les 4 lettres forment **STOP**, et un diplôme au nom de l'équipe. |
 | **Ma Journée 24h** | **Bonus**, solo, ~3 min | Pour qui finit en avance. Répartir 16 h libres, faire 40 s de calcul mental sous les notifications, voir le bilan en 5 jauges. |
 
 Les **anciennes variantes** des Cyber Détectives (deux scénarios par dossier,
@@ -30,20 +37,31 @@ Imprimer **`qr-affiche.html`** en A4 — deux pages, une par jeu. Les jeunes
 scannent, la page s'ouvre, rien à installer. Les QR seuls sont dans `qr.png`
 (jeu solo), `qr-ecrans.png` et `qr-detective.png`.
 
-### 2. Nos tablettes : installer l'application
+### 2. Le portable du vidéoprojecteur
 
-Ouvrir <https://yoannwilson225.github.io/jif2026/> dans Chrome, puis menu ⋮ >
-**« Installer l'application »**. Une fois installé, **le jeu tourne hors ligne**
-et se lance en plein écran depuis l'icône.
+C'est la **seule machine à préparer**. Deux chemins, et on prépare les deux,
+parce qu'un wifi de salle n'est jamais sûr :
 
-**À faire la veille, tablette par tablette.** L'installation demande le réseau
-une seule fois.
+1. **La clé USB — chemin principal.** Copier le dossier et **double-cliquer sur
+   `index.html`**. Aucun réseau. Ce chemin ne peut pas tomber.
+2. **L'adresse en ligne — secours.** Ouvrir
+   <https://yoannwilson225.github.io/jif2026/> dans Chrome **une fois la
+   veille** : tout se met en cache et marche ensuite sans réseau.
 
-Vérifier que l'accueil montre bien **les trois jeux**. S'il n'en montre que
-deux, la tablette garde une version précédente : **la mise à jour s'applique à
-la deuxième ouverture**, la première se contentant de la télécharger en
-arrière-plan. Fermer, rouvrir. Ne pas enchaîner trop vite — un rechargement
-moins d'une seconde après le précédent annule l'installation en cours.
+Puis activer le **grand écran** depuis le panneau animateur, et vérifier que
+l'accueil montre bien **les trois jeux**.
+
+**Sortir du 1920×1080 si le projecteur l'accepte.** Mesuré le 4 décembre : en
+1080p, sept écrans sur quatorze tiennent d'un seul coup ; en 1280×720, presque
+tous demandent de faire défiler. Rien ne déborde sur le côté dans aucun des
+deux cas. `outils/projecteur.py` refait la mesure, et `docs/JOUR-J.md` liste
+les écrans concernés.
+
+Si l'accueil ne montre que deux jeux, Chrome garde une version précédente :
+**la mise à jour s'applique à la deuxième ouverture**, la première se contentant
+de la télécharger en arrière-plan. Fermer, rouvrir. Ne pas enchaîner trop vite —
+un rechargement moins d'une seconde après le précédent annule l'installation en
+cours. Par la clé USB, ce problème n'existe pas.
 
 ### 3. Sans réseau du tout : double-cliquer sur `index.html`
 
@@ -59,7 +77,7 @@ python serveur.py
 ```
 
 Le script affiche une adresse du type `http://192.168.1.12:8000`, à ouvrir sur
-les tablettes. Il sert **un fil par connexion** : à l'installation, le service
+les appareils. Il sert **un fil par connexion** : à l'installation, le service
 worker demande les 26 fichiers du jeu en parallèle, et la version mono-thread
 en perdait une partie **en silence** — 2 installations sur 4 ne mettaient rien
 en cache du tout. Par sécurité, `serveur.py` ne sert **que** les fichiers du jeu :
@@ -81,9 +99,10 @@ En résumé :
   classement entre deux groupes, de régler les durées, et de voir ce qui reste
   **à valider avec l'organisatrice**.
 - **Couper le son** : le bouton haut-parleur dans l'en-tête.
-- **Classement** : gardé dans le `localStorage` de chaque tablette. Ni compte,
-  ni serveur, ni donnée envoyée. **Chaque tablette a son propre classement** —
-  il n'y a pas d'agrégation entre tablettes.
+- **Classement** : gardé dans le `localStorage` du navigateur. Ni compte, ni
+  serveur, ni donnée envoyée. Tout se jouant sur **un seul portable**, les
+  quatre groupes partagent le même classement — ne pas l'effacer entre deux
+  groupes donne le palmarès de toute la matinée.
 
 **Aucune donnée personnelle n'est demandée** : un pseudo ou un nom d'équipe,
 jamais un vrai nom, un âge ou un numéro. Tous les numéros, noms, comptes et
@@ -116,16 +135,16 @@ dans le panneau animateur.
 
 ```
 index.html            coquille + ordre de chargement des scripts
-manifest.json         installation sur tablette (plein écran, icônes)
+manifest.json         installation en application (plein écran, icônes)
 sw.js                 service worker : tout le jeu en cache, puis hors ligne
-serveur.py            sert le jeu en http le temps d'installer les tablettes
+serveur.py            sert le jeu en http (repli : installer depuis un portable)
 
 livraison/            LE KIT OFFICIEL — source de vérité
   contenu-officiel-jif2026.js   textes, réponses, lettres des deux jeux
   pieces/*.png                  les pièces à conviction, telles que fournies
 
 css/fonts.css         polices embarquées (@font-face)
-css/style.css         tout le style (thème clair/sombre, tablette d'abord)
+css/style.css         tout le style (thème clair/sombre, écran tactile d'abord)
 fonts/                Baloo 2 et Nunito en woff2 + LICENCE.txt (SIL OFL)
 icons/                icône du jeu, en SVG et en PNG
 
@@ -146,7 +165,7 @@ qr-affiche.html       les deux affiches A4 à imprimer
 qr*.png               les QR codes
 
 tests/tout.py         lance les 10 suites
-outils/               polices, icônes, QR, mesure du barème
+outils/               polices, icônes, QR, barème, mesure au vidéoprojecteur
 ```
 
 ## Tester
