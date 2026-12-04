@@ -40,6 +40,91 @@ l'organisatrice (voir « Reste à faire »).
   4 compteurs, fil de vidéos) n'est PAS repris dans Ma Journée 24h. C'est à
   intégrer si l'organisatrice le demande.
 
+## Le kit papier est la source de vérité (4 déc.)
+
+`livraison/contenu-officiel-jif2026.js` expose `JF.OFFICIEL` : tous les textes,
+toutes les réponses, toutes les lettres des deux jeux du kit papier de
+l'organisatrice (guide animateurs du 3 déc., fiches corrigées, cartes).
+
+**Ce fichier ne se modifie pas pour faire plaisir au code.** Les deux moteurs
+officiels (`js/detective-officiel.js`, `js/ecrans.js`) ne contiennent **aucun
+texte de jeu** : ils lisent tout là. La raison est précise — un animateur doit
+pouvoir suivre son guide papier devant la tablette sans écart d'un mot, et
+basculer sur le papier si le réseau tombe.
+
+Deux marqueurs signalent ce qui ne vient **pas** du kit :
+
+- `AJOUT_NUMERIQUE` : là où le papier laisse une réponse libre, le numérique
+  propose un choix multiple (dossier 1 question 2, dossier 3 question 3).
+- `A_VALIDER` : le texte des **cartes A, B et D du dossier 2** ne figure dans
+  aucun document reçu — seule la C (la bonne réponse) vient du guide. Ce sont
+  des propositions.
+
+Le panneau animateur affiche un drapeau « à valider » pour chaque élément
+marqué `a_valider`. Il les trouve **en parcourant `JF.OFFICIEL`**, pas en les
+recopiant : quand l'organisatrice tranchera et que le marqueur disparaîtra, le
+drapeau disparaîtra avec lui, sans toucher au code.
+
+Les huit documents d'origine (guide animateurs, fiches, cartes, plateaux, mode
+d'emploi d'impression, présentation) **n'étaient pas sur la machine** le 4 déc.
+au soir : ils ont été cherchés dans `Downloads`, le Bureau, `Documents` et
+`OneDrive`. Le travail s'est donc appuyé sur le seul fichier de contenu. Si un
+texte doit être arbitré, c'est le guide animateurs du 3 déc. qui fait foi, puis
+les fiches corrigées — jamais le mode opératoire du 28 nov., qui est dépassé.
+
+## Les trois jeux de l'accueil
+
+| Route | Jeu | Moteur | Mode |
+|---|---|---|---|
+| `#ecrans` | Mes écrans et moi — Qui pilote ma vie ? | `js/ecrans.js` | solo (téléphone) ou équipe (tablette), choisi au démarrage |
+| `#detective` | Cyber Détectives | `js/detective-officiel.js` | équipe |
+| `#journee` | Ma Journée 24h | `js/journee.js` | bonus, solo |
+| `#detective-variantes` | anciennes variantes | `js/detective.js` | équipe, **absent de l'accueil** |
+
+Les anciennes variantes ne sont pas supprimées : elles vivent sur leur propre
+route, atteignable depuis le panneau animateur, et restent couvertes par
+`variantes.py`, `sons.py` et `affichage.py`.
+
+**Deux pièges rencontrés en branchant tout ça, à ne pas refaire :**
+
+- Réaffecter `location.hash` à une valeur **déjà courante** ne déclenche aucun
+  `hashchange`, donc aucune partie ne démarre. `js/app.js` appelle `route()` à
+  la main dans ce cas.
+- Nommer un moteur en dur (`JF.Detective`) dans le panneau animateur laisse le
+  bouton inerte sur l'autre moteur. On interroge `JF.courant.mod`.
+- Un jeu qui demande lui-même le mode puis le nom porte `sansPseudo: true`.
+  Ce drapeau doit agir **au clic sur la carte ET dans `route()`** : ne le mettre
+  que dans `route()` fait réapparaître le formulaire de l'accueil.
+
+## Mode grand écran (vidéoprojecteur)
+
+Le panneau animateur bascule la classe `grand-ecran` sur `<html>` : textes
+agrandis, éléments secondaires masqués (aides, liens, boutons fantômes, points,
+minutes). Le réglage est retenu par l'appareil, pour qu'un portable branché au
+projecteur y reste toute la matinée.
+
+**Attention en touchant ces tailles :** le `h1` de base est
+`clamp(32px,5vw,48px)`. Un `clamp` plus petit que celui-là **rapetisse** les
+titres au lieu de les agrandir — c'est l'erreur commise au premier essai, vue
+seulement en mesurant à l'écran (48 px → 45 px). Les valeurs actuelles donnent
+48 px → 67,6 px à 1024 px de large.
+
+## En ligne
+
+Le jeu est publié sur GitHub Pages : <https://yoannwilson225.github.io/jif2026/>
+(dépôt public `YoannWilson225/jif2026`, branche `master`, racine).
+
+`outils/qr.py` génère les QR et les affiches A4 à partir de cette adresse.
+`docs/JOUR-J.md` est la fiche des animateurs.
+
+**Différence à connaître :** `serveur.py` ne sert que les fichiers du jeu et
+répond 404 pour `outils/`, `tests/`, l'historique git. **GitHub Pages sert tout
+le dépôt** — il n'y a donc pas de secret à y mettre. C'est assumé ici : le
+dépôt est public et tout le contenu est fictif.
+
+À chaque mise en ligne, **incrémenter `VERSION` dans `sw.js`**, sinon les
+tablettes déjà installées gardent l'ancienne version en cache.
+
 ## Conventions
 
 - Chaque jeu expose `start(root)` et `stop()`. `app.js` appelle `stop()` à chaque
@@ -154,7 +239,7 @@ pas possible, et il vaut mieux le savoir avant de réessayer.
   700 est hors d'atteinte par ce levier, quel que soit le coefficient.
 - **L'optimisateur n'a que 64 points sous le plafond** (836 sur 912). Toute
   générosité sur une jauge partagée lui en donne un cinquième aussi : amener la
-  jauge « notes » d'un ado plausible de 38 à 60 fait passer les 900+ de 2,6 % à
+  jauge « notes » d'un ado plausible de 38 à 60 fait passer les 900+ de 2,4 % à
   **entre 25 et 38 %** selon la route choisie (cible abaissée, ou coefficient de
   rendement relevé).
 - **La seule route asymétrique est le terme « travail »** (heures de devoirs) :
@@ -240,9 +325,13 @@ jauges, dans `tests/journee.py` comme dans `outils/equilibrage.js`.
    coefficient de `notes` ne suffit pas** — voir « Ce que le levier « notes »
    peut et ne peut pas faire ». Si des bilans plus encourageants sont demandés,
    le levier est l'échelle du score de tête, et c'est un arbitrage de produit.
-3. **Mode équipe / grand écran** : agréger le classement de plusieurs tablettes.
-   Petit serveur local sur le réseau du stand, ou export/import QR. Pour
-   l'instant chaque tablette a son propre classement. **Non traité.**
+3. **Agréger le classement de plusieurs tablettes.** Le **grand écran** est
+   fait (panneau animateur, 4 déc.) ; l'agrégation **non**. Chaque tablette
+   garde son propre classement. Quatre groupes tournent sur les mêmes
+   tablettes : soit on efface entre deux groupes (le panneau le fait), soit on
+   cumule, et alors il faut réunir les 2-3 tablettes d'une même salle — ça
+   demande un petit serveur local ou un export/import par QR. **Non traité, et
+   c'est le manque le plus visible le jour J.**
 4. **Écran animateur, suite** : statistiques anonymes du stand (nombre de
    parties, score moyen). Le panneau existe, les statistiques non. **Non traité.**
 5. **Empêcher la sortie accidentelle du navigateur** : le plein écran est en

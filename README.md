@@ -1,82 +1,107 @@
-# Défis numériques — Journée ivoirienne de la famille (5-6 décembre 2026)
+# Défis numériques — Journée ivoirienne de la famille (samedi 5 décembre 2026)
 
-Deux jeux sur tablette pour le parcours ados 13-17 ans (samedi 5 décembre,
-univers NUMÉRIQUE 9h45-10h45, créneaux de 30 min dont 18 min de jeu). Le contenu
-suit le document « JIF2026_Parcours_ADO_Final_Proposition_26Nov ».
+Trois jeux sur tablette ou sur téléphone pour le parcours ados 13-17 ans.
+Environ 60 jeunes, 4 groupes de 15, 4 salles, 6 animateurs. Chaque jeu dure
+30 min : 5 min de consignes, 18 min de jeu, 5 min d'échanges, 2 min de synthèse.
+
+**Le jeu est en ligne : <https://yoannwilson225.github.io/jif2026/>**
+
+Les versions numériques suivent **exactement** le kit papier de l'organisatrice :
+mêmes textes, mêmes réponses, mêmes lettres. Un animateur utilise le même guide
+devant le papier et devant l'écran. La source de vérité est
+`livraison/contenu-officiel-jif2026.js` ; les moteurs ne contiennent aucun texte
+de jeu.
 
 | Jeu | Mode | Déroulé |
 |---|---|---|
-| **Ma Journée 24h** | Solo, environ 3 min, les ados se relaient | 1. Répartir 16 h libres (l'école prend 8 h). 2. Faire 40 s de calcul mental pendant que des notifications arrivent. Plus le joueur a mis d'heures d'écran, plus elles sont fréquentes. Ouvrir une notif bloque 3 s. 3. Voir le bilan en 5 jauges, avec des conseils. |
-| **Cyber Détectives** | En équipe, 1 tablette par mini-équipe de 5 à 8, 18 min | 4 dossiers de 4 min chronométrés, chacun donne une lettre. 1. Toucher les indices dans un message piégé. 2. Choisir les bonnes réponses dans un chat. 3. Repérer les infos dangereuses d'un profil. 4. Remettre les actions dans l'ordre en évitant 2 pièges. Puis l'enveloppe finale (2 min) : former STOP avec les 4 lettres. À la fin, le rang de l'équipe et les 5 réflexes cyber. |
+| **Mes écrans et moi**<br>*Qui pilote ma vie ?* | Solo sur téléphone **ou** en équipe sur tablette — le mode est choisi au démarrage | 1. Les 4 consignes et les 4 compteurs (Temps, Bien-être, Confiance, Autonomie), à 3 jetons chacun. 2. Cinq situations, choix A/B/C, les compteurs bougent, puis « Pourquoi ce choix ? ». 3. Le fil de vidéos sur 3 tours — chaque vidéo coûte 10 minutes, et la carte « Je ferme l'application » est posée là depuis le début. 4. Bilan : aucun compteur à zéro. |
+| **Cyber Détectives** | En équipe de 5 à 8, une tablette par équipe | 4 dossiers de 4 min, chacun donne une lettre. 1. Le faux cadeau : repérer 4 signes sur 6 dans un SMS. 2. Le faux agent : la bonne carte, puis vrai/faux. 3. Le profil trop bavard : 4 informations, puis la publication qui pose problème. 4. Le compte piraté : retirer 2 cartes, ranger les 5 autres. Puis l'enveloppe finale : les 4 lettres forment **STOP**, et un diplôme au nom de l'équipe. |
+| **Ma Journée 24h** | **Bonus**, solo, ~3 min | Pour qui finit en avance. Répartir 16 h libres, faire 40 s de calcul mental sous les notifications, voir le bilan en 5 jauges. |
 
-**Chaque dossier des Cyber Détectives existe en deux versions**, tirées au hasard
-à chaque partie : deux équipes voisines n'ont pas les mêmes scénarios et ne
-peuvent pas se copier. Le mot final reste STOP dans tous les cas.
+Les **anciennes variantes** des Cyber Détectives (deux scénarios par dossier,
+d'avant le kit) sont gardées mais ne sont plus proposées aux jeunes : on y
+accède depuis le panneau animateur.
 
 ## Lancer
 
-Deux façons, selon ce qu'on veut :
+### 1. Les jeunes : le QR code
 
-### 1. Le plus simple : double-cliquer sur `index.html`
+Imprimer **`qr-affiche.html`** en A4 — deux pages, une par jeu. Les jeunes
+scannent, la page s'ouvre, rien à installer. Les QR seuls sont dans `qr.png`
+(jeu solo), `qr-ecrans.png` et `qr-detective.png`.
 
-Rien à installer, aucun réseau. C'est le **plan de repli du jour J** et il doit
-toujours fonctionner. Les polices, les sons et le panneau animateur marchent.
-Seule l'installation en icône plein écran n'est pas possible — les navigateurs
+### 2. Nos tablettes : installer l'application
+
+Ouvrir <https://yoannwilson225.github.io/jif2026/> dans Chrome, puis menu ⋮ >
+**« Installer l'application »**. Une fois installé, **le jeu tourne hors ligne**
+et se lance en plein écran depuis l'icône.
+
+**À faire la veille, tablette par tablette.** L'installation demande le réseau
+une seule fois.
+
+### 3. Sans réseau du tout : double-cliquer sur `index.html`
+
+Rien à installer, aucun réseau. C'est le **plan de repli** et il doit toujours
+fonctionner. Les polices, les sons et le panneau animateur marchent. Seule
+l'installation en icône plein écran n'est pas possible — les navigateurs
 l'interdisent depuis `file://`.
 
-### 2. Installer le jeu sur les tablettes (recommandé pour le stand)
-
-Sur le portable, branché au même wifi ou partage de connexion que les tablettes :
+### 4. Servir depuis le portable (si on préfère ne pas passer par internet)
 
 ```
 python serveur.py
 ```
 
-Le script affiche une adresse du type `http://192.168.1.12:8000`. Sur la
-tablette, ouvrir cette adresse dans Chrome, puis menu ⋮ > **« Installer
-l'application »** (ou « Ajouter à l'écran d'accueil »).
-
-Une fois installé, **le jeu tourne hors ligne et le portable peut être éteint** :
-le service worker a mis tout le jeu en cache. Le lancement depuis l'icône ouvre
-le jeu en plein écran, sans barre d'adresse.
-
-Par sécurité, `serveur.py` ne sert que les fichiers du jeu : le reste du dossier
-(l'historique git, les tests, les outils) répond 404, parce que le wifi d'un
-événement n'est pas un réseau de confiance.
-
-> **À faire la veille, tablette par tablette.** L'installation demande le réseau
-> une fois. Prévoir aussi de régler la luminosité, de couper la mise en veille,
-> et d'épingler l'écran (réglages Android) pour éviter les sorties accidentelles.
+Le script affiche une adresse du type `http://192.168.1.12:8000`, à ouvrir sur
+les tablettes. Par sécurité, `serveur.py` ne sert **que** les fichiers du jeu :
+l'historique git, les tests et les outils répondent 404, parce que le wifi d'un
+événement n'est pas un réseau de confiance. (GitHub Pages, lui, sert tout le
+dépôt — qui est public et entièrement fictif.)
 
 ## Pendant l'événement
 
+**→ Tout est dans [`docs/JOUR-J.md`](docs/JOUR-J.md) : une page pour les
+animateurs, avec la liste des réponses.**
+
+En résumé :
+
 - **Panneau animateur** : appuyer **2 secondes sur le titre « Défis
-  numériques »**. Il n'y a pas de bouton visible, pour que les ados ne tombent
-  pas dessus. Il permet de mettre le chrono en pause et de le reprendre, de
-  passer au dossier suivant quand une équipe bloque, d'effacer le classement
-  entre deux créneaux, de régler les durées des dossiers, et de basculer en
-  plein écran.
-- **Couper le son** : le bouton haut-parleur dans l'en-tête. Le choix est retenu
-  par la tablette.
+  numériques »**. Pas de bouton visible, pour que les ados ne tombent pas
+  dessus. Il permet de mettre le chrono en pause, de passer au dossier suivant,
+  de basculer en **grand écran** pour le vidéoprojecteur, d'effacer le
+  classement entre deux groupes, de régler les durées, et de voir ce qui reste
+  **à valider avec l'organisatrice**.
+- **Couper le son** : le bouton haut-parleur dans l'en-tête.
 - **Classement** : gardé dans le `localStorage` de chaque tablette. Ni compte,
-  ni serveur, ni donnée envoyée. Chaque tablette a son propre classement — il
-  n'y a pas encore d'agrégation entre tablettes.
+  ni serveur, ni donnée envoyée. **Chaque tablette a son propre classement** —
+  il n'y a pas d'agrégation entre tablettes.
+
+**Aucune donnée personnelle n'est demandée** : un pseudo ou un nom d'équipe,
+jamais un vrai nom, un âge ou un numéro. Tous les numéros, noms, comptes et
+sites du jeu sont inventés (MobiPay, Nina, Junior, Serge, Awa).
 
 ## Modifier le contenu
 
-Tout le texte des jeux est dans `js/data-*.js`, il n'y a pas besoin de toucher
-au code :
+**Le contenu officiel des deux jeux du kit** est dans
+`livraison/contenu-officiel-jif2026.js`. C'est la source de vérité : changer un
+texte là le change dans le jeu, sans toucher au code.
 
-- `js/data-journee.js` : activités, notifications, durée, conseils.
-- `js/data-detective.js` : les 4 dossiers et leurs variantes, durées, mot final,
-  5 réflexes.
+Deux marqueurs y signalent ce qui ne vient pas du kit papier :
+`AJOUT_NUMERIQUE` (un choix multiple là où le papier laisse une réponse libre)
+et `A_VALIDER` (une proposition qui attend l'accord de l'organisatrice — voir
+« À valider » plus bas).
 
-Pour ajouter une **3e variante** à un dossier, ajouter un objet dans son tableau
-`variantes`. La lettre, le type et les points appartiennent au dossier et pas à
-la variante : le mot final STOP ne peut donc pas être cassé par erreur.
+Le reste :
 
-Le mot final et les 5 réflexes cyber sont verrouillés par un test : les changer
-est une décision de contenu, pas un détail technique.
+- `js/data-journee.js` : le jeu bonus Ma Journée 24h.
+- `js/data-detective.js` : les anciennes variantes.
+
+## À valider avec l'organisatrice
+
+Le **texte des cartes A, B et D du dossier 2** (Le faux agent) ne figure dans
+aucun document reçu. Seule la **C**, la bonne réponse, vient du guide
+animateurs. Les trois autres sont des **propositions**, signalées « à valider »
+dans le panneau animateur.
 
 ## Structure
 
@@ -86,23 +111,33 @@ manifest.json         installation sur tablette (plein écran, icônes)
 sw.js                 service worker : tout le jeu en cache, puis hors ligne
 serveur.py            sert le jeu en http le temps d'installer les tablettes
 
+livraison/            LE KIT OFFICIEL — source de vérité
+  contenu-officiel-jif2026.js   textes, réponses, lettres des deux jeux
+  pieces/*.png                  les pièces à conviction, telles que fournies
+
 css/fonts.css         polices embarquées (@font-face)
 css/style.css         tout le style (thème clair/sombre, tablette d'abord)
 fonts/                Baloo 2 et Nunito en woff2 + LICENCE.txt (SIL OFL)
 icons/                icône du jeu, en SVG et en PNG
 
-js/data-journee.js    contenu jeu 1
-js/data-detective.js  contenu jeu 2 (4 dossiers × 2 variantes)
+js/ecrans.js          Mes écrans et moi      → JF.Ecrans
+js/detective-officiel.js  Cyber Détectives   → JF.DetectiveOfficiel
+js/journee.js         Ma Journée 24h (bonus) → JF.Journee
+js/detective.js       anciennes variantes    → JF.Detective
+js/data-journee.js    contenu du jeu bonus
+js/data-detective.js  contenu des anciennes variantes
 js/store.js           pseudo, classement, réglages (localStorage + repli mémoire)
 js/pwa.js             service worker et plein écran (sans effet en file://)
 js/sons.js            sons Web Audio, vibrations, coupure du son
-js/journee.js         moteur jeu 1   → JF.Journee.start(root) / stop()
-js/detective.js       moteur jeu 2   → JF.Detective.start(root) / stop()
 js/animateur.js       panneau animateur (appui long de 2 s sur le titre)
-js/app.js             routes par hash (#accueil, #journee, #detective, #classement)
+js/app.js             routes par hash (#ecrans, #detective, #journee, #classement)
 
-tests/tout.py         lance les 9 suites
-outils/               régénération des polices, des icônes, mesure du barème
+docs/JOUR-J.md        la fiche des animateurs, avec les réponses
+qr-affiche.html       les deux affiches A4 à imprimer
+qr*.png               les QR codes
+
+tests/tout.py         lance les 10 suites
+outils/               polices, icônes, QR, mesure du barème
 ```
 
 ## Tester
@@ -111,10 +146,27 @@ outils/               régénération des polices, des icônes, mesure du barèm
 python tests/tout.py
 ```
 
-Neuf suites, en série, environ 3 minutes. Elles couvrent le parcours complet des
-deux jeux et des deux variantes, la notation, le panneau animateur, les sons,
-l'affichage en 1024×768 et 768×1024, les polices, le fonctionnement hors ligne
-serveur éteint, et le fait que `serveur.py` ne laisse rien fuiter.
+Dix suites, en série, environ 5 minutes. Elles couvrent : le parcours complet
+des trois jeux et des anciennes variantes, les réponses attendues de chaque
+dossier, les effets des compteurs comparés au fichier source, la composition du
+fil de vidéos, la notation de Ma Journée 24h, le panneau animateur, les sons,
+l'affichage en 1024×768, 768×1024, 360×740 et 740×360, les polices, le
+fonctionnement hors ligne serveur éteint, le fait que `serveur.py` ne laisse
+rien fuiter, et le site publié.
 
 Il faut Playwright (`pip install playwright`) et Chrome. Le chemin de Chrome est
 détecté automatiquement ; la variable `JF_CHROME` permet de le forcer.
+`JF_URL` permet de viser un autre site que celui publié.
+
+`outils/qr.py` a besoin de `segno` (`pip install segno`) — seulement pour
+regénérer les QR, le jeu n'en dépend pas.
+
+### Deux instabilités connues
+
+- `polices.py` peut échouer sur « service worker actif au 2e chargement » :
+  l'enregistrement du service worker n'est pas instantané. **Rejouer la suite
+  seule** avant de conclure à une régression.
+- Dans `parcours.py`, la boucle de calcul mental de Ma Journée 24h peut viser un
+  bouton qu'une notification recouvre à cet instant. Le clic est réessayé au
+  tour suivant ; ce qui est vérifié, c'est le nombre de bonnes réponses comptées
+  au bilan.
