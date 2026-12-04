@@ -315,6 +315,13 @@ la cible du rendement proratisée au temps non bloqué et le coefficient travail
 jauge non saturable (2,3 %)**. C'est une décision de produit, pas un réglage :
 elle change tous les nombres que l'organisatrice a déjà vus. Non appliquée.
 
+**Décision du 4 décembre : ne rien changer avant l'événement.** Arbitrage
+demandé et tranché par le propriétaire, à moins de douze heures de
+l'installation. Le barème de Ma Journée 24h reste celui mesuré ci-dessus
+(médiane plausible ~596, jauge « notes » ~38). Le correctif reste disponible
+et mesuré ; la question n'est plus ouverte, elle est reportée après le
+5 décembre.
+
 ## Tester
 
 ```
@@ -381,6 +388,8 @@ jauges, dans `tests/journee.py` comme dans `outils/equilibrage.js`.
    coefficient de `notes` ne suffit pas** — voir « Ce que le levier « notes »
    peut et ne peut pas faire ». Si des bilans plus encourageants sont demandés,
    le levier est l'échelle du score de tête, et c'est un arbitrage de produit.
+   **Tranché le 4 décembre : on ne change rien avant l'événement.** À
+   reprendre après le 5 décembre, pas avant.
 3. **Agréger le classement de plusieurs tablettes.** Le **grand écran** est
    fait (panneau animateur, 4 déc.) ; l'agrégation **non**. Chaque tablette
    garde son propre classement. Quatre groupes tournent sur les mêmes

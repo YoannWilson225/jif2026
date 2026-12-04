@@ -100,6 +100,10 @@ Pour fermer : la croix, la touche Échap, ou on touche à côté du panneau.
 
 ## 4. Remettre à zéro entre deux groupes
 
+**S'il y a moins de tablettes que d'équipes**, les équipes passent à tour de
+rôle. Le panneau animateur permet de raccourcir la durée d'un dossier (§ 3)
+pour faire tenir deux passages dans le créneau. Rien à changer dans le jeu.
+
 Quatre groupes passent sur les mêmes tablettes. Entre deux groupes :
 
 1. Appui long de 2 s sur le titre → **« Effacer le classement »**
