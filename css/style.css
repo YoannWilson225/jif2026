@@ -295,3 +295,67 @@ main{max-width:960px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 60
 .dip-n{font:800 32px/1.1 "Baloo 2",Nunito,sans-serif;margin:8px 0}
 .dip-s{margin:0;color:var(--mute)}
 .dip-d{margin:10px 0 0;font-size:13px;color:var(--mute)}
+
+/* ---------- Mes écrans et moi · Qui pilote ma vie ? ---------- */
+.c-ecrans{background:#5b6ee1}
+.deux-modes{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.deux-modes .carte{grid-template-columns:1fr;text-align:center;min-height:150px}
+.situation-t{font-size:clamp(22px,3.4vw,32px);line-height:1.25;max-width:760px}
+.note-kit{background:#fff6e0;border-inline-start:6px solid var(--warn);border-radius:14px;padding:12px 14px;max-width:620px}
+.note-kit.stop-pris{border-color:var(--ok);background:#e3f6f2;max-width:560px;margin:0 auto 18px;text-align:start}
+.jetons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:18px 0}
+.jeton{position:relative;background:var(--card);border-radius:18px;padding:14px;border-top:8px solid var(--line);text-align:center}
+.jeton b{display:block;font:800 17px "Baloo 2",Nunito,sans-serif;margin-bottom:8px}
+.jeton .pastilles{display:flex;gap:6px;justify-content:center;min-height:22px;align-items:center}
+.jeton .pastilles i{width:20px;height:20px;border-radius:50%;background:var(--line);display:block}
+.jeton .pastilles em{font-style:normal;font-weight:800;color:var(--ko)}
+.j-bleu{border-top-color:#5b6ee1}.j-bleu .pastilles i{background:#5b6ee1}
+.j-vert{border-top-color:var(--ok)}.j-vert .pastilles i{background:var(--ok)}
+.j-jaune{border-top-color:var(--warn)}.j-jaune .pastilles i{background:var(--warn)}
+.j-rouge{border-top-color:var(--ko)}.j-rouge .pastilles i{background:var(--ko)}
+.jeton.vide{opacity:.8;border-top-style:dashed}
+.delta{position:absolute;inset-inline-end:10px;top:8px;font:800 20px "Baloo 2",sans-serif;animation:monte .5s ease-out}
+.delta.plus{color:var(--ok)}.delta.moins{color:var(--ko)}
+@keyframes monte{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.delta{animation:none}}
+.compteurs-sens li{border-inline-start-color:var(--line)}
+.compteurs-sens li.c-bleu{border-inline-start-color:#5b6ee1}
+.compteurs-sens li.c-vert{border-inline-start-color:var(--ok)}
+.compteurs-sens li.c-jaune{border-inline-start-color:var(--warn)}
+.compteurs-sens li.c-rouge{border-inline-start-color:var(--ko)}
+.pourquoi{background:var(--card);border-radius:18px;padding:16px 18px;margin:18px 0}
+.pourquoi h2{margin-top:0}
+.fil{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:18px 0}
+.video{display:grid;gap:8px;text-align:start;padding:12px;min-height:88px;border:2px solid var(--line);border-radius:18px;background:var(--card);cursor:pointer;color:inherit;font:inherit}
+.video b{font:800 18px/1.2 "Baloo 2",Nunito,sans-serif}
+.video em{font-style:normal;font-size:13px;font-weight:800;color:var(--mute);letter-spacing:.03em}
+.v-vignette{display:grid;place-items:center;height:76px;border-radius:12px;background:linear-gradient(135deg,#5b6ee1,#00a6c8)}
+.v-vignette i{width:0;height:0;border-style:solid;border-width:13px 0 13px 22px;border-color:transparent transparent transparent #fff;display:block}
+.v-vignette.stop{background:linear-gradient(135deg,#d1495b,#ef6a1f)}
+.carte-stop{max-width:420px;margin:0 auto;border-color:var(--ko)}
+.carte-stop .v-vignette{height:60px}
+.minutes{text-align:center;color:var(--mute);font-weight:800;margin-top:18px}
+
+/* ---------- panneau animateur : « a valider » et grand ecran ---------- */
+.an-valider{display:grid;gap:8px;list-style:none;padding:0;margin:0}
+.an-valider li{display:grid;gap:4px;background:var(--bg);border-radius:12px;padding:10px 12px;border-inline-start:6px solid var(--warn)}
+.an-valider b{font-size:15px}
+.an-valider small{color:var(--mute)}
+.an-drapeau{justify-self:start;background:var(--warn);color:#241a14;font-weight:800;font-size:12px;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:2px 10px}
+
+/* Grand ecran : projection depuis un portable. On agrandit et on enleve ce qui
+   ne se lit pas a 5 metres (aides, liens, boutons secondaires). */
+.grand-ecran body{font-size:22px}
+.grand-ecran h1{font-size:clamp(46px,6.6vw,78px)}
+.grand-ecran h2{font-size:clamp(30px,3.6vw,44px)}
+.grand-ecran .ecran{max-width:1400px}
+.grand-ecran .sous,.grand-ecran .opt,.grand-ecran .carte-a,.grand-ecran .slot,.grand-ecran .explic li{font-size:24px}
+.grand-ecran .situation-t{font-size:clamp(32px,4.2vw,52px)}
+.grand-ecran .bulle{font-size:24px;line-height:1.75}
+.grand-ecran .jeton b{font-size:22px}
+.grand-ecran .jeton .pastilles i{width:28px;height:28px}
+.grand-ecran .video b{font-size:24px}
+.grand-ecran .aide,.grand-ecran .lien,.grand-ecran .piece-meta,
+.grand-ecran .pied .ghost,.grand-ecran .pts,.grand-ecran .minutes{display:none}
+.grand-ecran .cd{font-size:40px}
+.grand-ecran .case,.grand-ecran .tuile{width:104px;height:120px;font-size:64px}

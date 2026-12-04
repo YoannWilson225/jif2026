@@ -43,8 +43,12 @@ async def main():
     
             await pg.goto(base, wait_until="load"); await pg.wait_for_timeout(1200)
             ctrl("la page se charge serveur eteint", await pg.is_visible(".accueil"))
-            ctrl("les deux jeux sont proposes", await pg.locator(".carte").count() == 2,
-                 f'{await pg.locator(".carte").count()} cartes')
+            # On nomme les jeux attendus plutot que de les compter : un compte
+            # suit n'importe quel changement d'accueil sans rien garantir, alors
+            # qu'un jeu manquant hors ligne est precisement ce qu'on redoute.
+            classes = await pg.eval_on_selector_all(".carte", "e=>e.map(x=>x.className).join(' ')")
+            for attendu in ("c-ecrans", "c-detective", "c-journee"):
+                ctrl(f"hors ligne, le jeu {attendu} est propose", attendu in classes, classes)
             m = await pg.evaluate("""()=>{const s=document.createElement('span');
                 s.textContent='Défis';s.style.cssText='position:absolute;visibility:hidden;font:400 80px Nunito';
                 document.body.appendChild(s);const a=s.getBoundingClientRect().width;

@@ -16,6 +16,13 @@
   var esc = JF.esc, enCours = null, armeEffacer = false, choix = null;
 
   var JEUX = {
+    ecrans: {
+      nom: 'Mes écrans et moi', mode: 'Solo ou en équipe', mod: JF.Ecrans, surAccueil: true,
+      desc: 'Qui pilote ma vie ? 5 situations, 4 compteurs, et un fil de vidéos qui ne s\'arrête jamais tout seul.',
+      // Ce jeu demande lui-même le mode (solo ou équipe) puis le nom : l'accueil
+      // ne doit donc pas réclamer de pseudo avant de le lancer.
+      sansPseudo: true, classement: 'ecrans'
+    },
     detective: {
       nom: 'Cyber Détectives', mode: 'En équipe', mod: JF.DetectiveOfficiel, surAccueil: true,
       desc: '4 dossiers, 4 lettres, 1 mot secret. Faux cadeau, faux agent, profil trop bavard, compte piraté : menez l\'enquête ensemble.',
@@ -36,10 +43,13 @@
     }
   };
   // Ordre d'affichage sur l'accueil : le jeu du kit d'abord, le bonus en dernier.
-  var ORDRE = ['detective', 'journee'];
-  var CLASSEMENT = { journee: 'Ma Journée 24h · joueurs', detective: 'Cyber Détectives · équipes' };
+  var ORDRE = ['ecrans', 'detective', 'journee'];
+  var CLASSEMENT = { ecrans: 'Mes écrans et moi · joueurs et équipes',
+                     detective: 'Cyber Détectives · équipes',
+                     journee: 'Ma Journée 24h · joueurs' };
 
   var ICONES = {
+    ecrans: '<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="16" y="12" width="56" height="96" rx="12" fill="#fff"/><rect x="24" y="24" width="40" height="66" rx="5" fill="#5b6ee1"/><circle cx="44" cy="99" r="5" fill="#241a14"/><circle cx="92" cy="40" r="16" fill="#2a9d8f"/><circle cx="92" cy="78" r="16" fill="#e9b10a"/><path d="M38 44l16 10-16 10z" fill="#fff"/></svg>',
     journee: '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="#fff"/><circle cx="60" cy="60" r="52" fill="none" stroke="#5b6ee1" stroke-width="12" stroke-dasharray="110 330" transform="rotate(-90 60 60)"/><circle cx="60" cy="60" r="52" fill="none" stroke="#241a14" stroke-width="12" stroke-dasharray="70 330" stroke-dashoffset="-110" transform="rotate(-90 60 60)"/><circle cx="60" cy="60" r="52" fill="none" stroke="#2a9d8f" stroke-width="12" stroke-dasharray="40 330" stroke-dashoffset="-180" transform="rotate(-90 60 60)"/><path d="M60 60V30M60 60l20 12" stroke="#241a14" stroke-width="7" stroke-linecap="round"/><circle cx="60" cy="60" r="6" fill="#241a14"/></svg>',
     detective: '<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="14" y="30" width="92" height="64" rx="8" fill="#fff"/><path d="M14 38l46 30 46-30" fill="none" stroke="#00a6c8" stroke-width="6" stroke-linejoin="round"/><circle cx="82" cy="78" r="18" fill="rgba(255,255,255,.4)" stroke="#241a14" stroke-width="7"/><path d="M95 91l13 13" stroke="#241a14" stroke-width="9" stroke-linecap="round"/></svg>'
   };
@@ -106,7 +116,7 @@
     JF.courant = null;
     app.onclick = null; armeEffacer = false;
     var h = (location.hash || '#accueil').slice(1);
-    if (JEUX[h] && !JF.store.getPseudo()) { choix = h; h = 'accueil'; }
+    if (JEUX[h] && !JEUX[h].sansPseudo && !JF.store.getPseudo()) { choix = h; h = 'accueil'; }
     if (JEUX[h]) {
       enCours = JEUX[h].mod; enCours.start(app);
       JF.courant = { cle: h, nom: JEUX[h].nom, mod: enCours };
@@ -121,6 +131,9 @@
     var c = e.target.closest('[data-jeu]');
     if (!c) return;
     choix = c.dataset.jeu;
+    // Un jeu qui demande lui-meme le mode puis le nom (sansPseudo) ne doit pas
+    // passer par le formulaire de l'accueil : on y va directement.
+    if (JEUX[choix].sansPseudo) { JF.allerA(choix); return; }
     afficherAccueil(true);
     document.getElementById('fp').scrollIntoView({ block: 'center' });
   }

@@ -9,7 +9,7 @@
    À CHAQUE MODIFICATION D'UN FICHIER DU JEU : incrémenter VERSION ci-dessous,
    sinon les tablettes déjà installées garderont l'ancienne version en cache. */
 
-var VERSION = 'jf-v2';
+var VERSION = 'jf-v3';
 
 var FICHIERS = [
   './',
@@ -29,6 +29,7 @@ var FICHIERS = [
   './js/journee.js',
   './js/detective.js',
   './js/detective-officiel.js',
+  './js/ecrans.js',
   './js/animateur.js',
   './js/app.js',
   './js/pwa.js',
