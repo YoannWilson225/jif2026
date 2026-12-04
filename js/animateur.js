@@ -75,6 +75,44 @@ JF.animateur = (function () {
     suivant: '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5v11l8-5.5z"/><rect x="11" y="2.5" width="3" height="11" rx="1.2"/></svg>'
   };
 
+
+  /* ---------- elements « a valider » ----------
+     Le kit papier est la source de verite, mais quelques elements n'y figurent
+     pas et ont ete proposes : ils portent a_valider dans
+     livraison/contenu-officiel-jif2026.js. On les retrouve en parcourant le
+     contenu plutot qu'en les recopiant ici : si l'organisatrice tranche et que
+     le marqueur disparait, le drapeau disparait avec lui, sans toucher au code. */
+  function aValider() {
+    var trouves = [];
+    function creuser(noeud, chemin) {
+      if (!noeud || typeof noeud !== 'object') return;
+      if (noeud.a_valider === true) {
+        trouves.push({ ou: chemin, texte: noeud.t || noeud.texte || noeud.nom || '' });
+      }
+      Object.keys(noeud).forEach(function (k) {
+        var v = noeud[k];
+        if (v && typeof v === 'object') {
+          var nom = Array.isArray(noeud) ? (noeud[k].l || noeud[k].n || (Number(k) + 1)) : k;
+          creuser(v, chemin ? chemin + ' · ' + nom : String(nom));
+        }
+      });
+    }
+    creuser(JF.OFFICIEL, '');
+    return trouves;
+  }
+
+  /* ---------- grand ecran (videoprojecteur) ----------
+     Agrandit les textes et masque le secondaire. L'animateur projette une
+     situation ou un dossier depuis un portable pendant que les equipes
+     repondent sur la tablette ou sur le papier. Retenu par l'appareil : un
+     portable branche au projecteur reste en grand ecran toute la matinee. */
+  function grandEcran() { return document.documentElement.classList.contains('grand-ecran'); }
+
+  function appliquerGrandEcran(actif) {
+    document.documentElement.classList.toggle('grand-ecran', !!actif);
+    JF.store.ecrireReglage('grandEcran', actif ? 1 : null);
+  }
+
   /* ---------- rendu ---------- */
   function ligneDuree(cle, libelle) {
     var v = D[cle];
@@ -104,12 +142,17 @@ JF.animateur = (function () {
       boutonsPwa += '<button class="btn petit" data-an="installer">Installer l\'application</button>';
     }
 
+    var variantes = '<button class="btn ghost petit" data-an="variantes">' +
+      'Ouvrir les anciennes variantes</button>';
+
     return '<div class="an-boite" role="dialog" aria-modal="true" aria-labelledby="an-titre">' +
       '<div class="an-tete"><h2 id="an-titre">Panneau animateur</h2>' +
       '<button class="an-x" data-an="fermer" aria-label="Fermer le panneau">×</button></div>' +
       '<p class="an-quoi">En cours : <b>' + quoi + '</b></p>' +
 
-      '<div class="an-bloc"><h3>Partie en cours</h3>' + pause + saut + '</div>' +
+      '<div class="an-bloc"><h3>Partie en cours</h3>' + pause + saut + variantes +
+      '<p class="an-note">Les anciennes variantes des Cyber Détectives ne sont plus proposées aux jeunes. ' +
+      'Le jeu par défaut suit le kit papier.</p></div>' +
 
       '<div class="an-bloc"><h3>Durées des Cyber Détectives</h3>' +
       '<p class="an-note">Prennent effet au prochain dossier ouvert. Retenues par cette tablette.</p>' +
@@ -118,12 +161,31 @@ JF.animateur = (function () {
       '<button class="btn ghost petit" data-an="defauts">Revenir aux durées d\'origine (4 min / 2 min)</button>' +
       '</div>' +
 
+      '<div class="an-bloc"><h3>Projection</h3>' +
+      '<button class="btn ' + (grandEcran() ? 'sur' : 'ghost') + '" data-an="grand">' +
+      (grandEcran() ? 'Quitter le grand écran' : 'Passer en grand écran') + '</button>' +
+      '<p class="an-note">Pour le vidéoprojecteur : textes agrandis, éléments secondaires masqués.</p>' +
+      '</div>' +
+
+      blocAValider() +
+
       '<div class="an-bloc"><h3>Tablette</h3>' +
       '<button class="btn ' + (armeEffacer ? 'alerte' : 'ghost') + '" data-an="effacer">' +
       (armeEffacer ? 'Confirmer : effacer le classement' : 'Effacer le classement') + '</button>' +
       '<p class="an-note">' + (armeEffacer ? 'Touchez une seconde fois pour confirmer.' : 'Scores des deux jeux, sur cette tablette seulement.') + '</p>' +
       boutonsPwa +
       '</div></div>';
+  }
+
+  function blocAValider() {
+    var l = aValider();
+    if (!l.length) return '';
+    return '<div class="an-bloc"><h3>À valider avec l\'organisatrice</h3>' +
+      '<p class="an-note">Ces éléments ne figurent dans aucun document reçu : ce sont des propositions.</p>' +
+      '<ul class="an-valider">' + l.map(function (x) {
+        return '<li><span class="an-drapeau">à valider</span><b>' + JF.esc(x.ou) + '</b>' +
+          (x.texte ? '<small>' + JF.esc(x.texte) + '</small>' : '') + '</li>';
+      }).join('') + '</ul></div>';
   }
 
   function dessiner() { if (ouvert && boite) boite.innerHTML = contenu(); }
@@ -176,6 +238,12 @@ JF.animateur = (function () {
       if (!armeEffacer) { armeEffacer = true; dessiner(); return; }
       JF.store.effacer(); armeEffacer = false;
       if (JF.rafraichir) JF.rafraichir();
+    } else if (act === 'grand') {
+      appliquerGrandEcran(!grandEcran());
+    } else if (act === 'variantes') {
+      fermer();
+      if (JF.allerA) JF.allerA('detective-variantes');
+      return;
     } else if (act === 'plein') {
       if (JF.pwa) JF.pwa.basculerPleinEcran().then(dessiner);
       return;
@@ -221,6 +289,7 @@ JF.animateur = (function () {
   }
 
   appliquerReglages();
+  if (JF.store.lireReglages().grandEcran) appliquerGrandEcran(true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', brancher);
   else brancher();
 
@@ -228,6 +297,7 @@ JF.animateur = (function () {
     ouvrir: ouvrir, fermer: fermer,
     estOuvert: function () { return ouvert; },
     regler: regler, appliquerReglages: appliquerReglages,
+    aValider: aValider, grandEcran: grandEcran, appliquerGrandEcran: appliquerGrandEcran,
     reinitialiserReglages: reinitialiserReglages,
     APPUI: APPUI
   };
