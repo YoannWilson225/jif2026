@@ -387,3 +387,23 @@ main{max-width:960px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 60
   .bandeau,.bandeau.part{animation:none}
   .lettre-mot{opacity:1;transform:none;transition:none}
 }
+
+/* Les dix dernieres secondes d'un dossier : visibles du fond de la salle. */
+.cd.tres-urgent{animation:pulse-fort .5s infinite}
+.cd.pause.tres-urgent{animation:none}
+@keyframes pulse-fort{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+/* Le mot final, compose lettre par lettre. */
+.mot-final .lettre-mot{letter-spacing:.04em}
+@media (prefers-reduced-motion:reduce){.cd.tres-urgent{animation:none}}
+
+/* Un compteur qui bouge doit se voir de loin : le jeton reagit, pas seulement
+   le petit +1 / -1. :has() n'est pas supporte partout -- sans lui, rien ne
+   bouge et le jeu reste parfaitement jouable. */
+.jeton:has(.delta.plus){animation:jeton-gagne .45s ease-out}
+.jeton:has(.delta.moins){animation:jeton-perd .45s ease-out}
+@keyframes jeton-gagne{0%{transform:scale(1)}40%{transform:scale(1.07) translateY(-4px)}100%{transform:scale(1)}}
+@keyframes jeton-perd{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}60%{transform:translateX(5px)}}
+.grand-ecran .delta{font-size:30px}
+@media (prefers-reduced-motion:reduce){
+  .jeton:has(.delta.plus),.jeton:has(.delta.moins){animation:none}
+}

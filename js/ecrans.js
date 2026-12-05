@@ -266,6 +266,10 @@ JF.Ecrans = (function () {
     st.minutes += K().filVideos.minutesParCarte;
     st.themeChoisi = c.theme;
     JF.sons.bip('ok');
+    if (JF.effets) {
+      JF.effets.toast('+' + K().filVideos.minutesParCarte + ' minutes · ' +
+        st.minutes + ' au total', 'info', 2200);
+    }
     if (st.tour >= 3) { st.filFini = true; st.phase = 'filFin'; render(); return; }
     st.tour++;
     st.cartes = tirerTour(st.tour, st.themeChoisi);
@@ -289,10 +293,22 @@ JF.Ecrans = (function () {
       render();
     } else if (act === 'rep') {
       st.choix = Number(b.dataset.i);
+      var avant = {};
+      K().compteurs.forEach(function (c) { avant[c.id] = st.compteurs[c.id]; });
       appliquer(st.compteurs, K().situations[st.s].reponses[st.choix].effets);
       st.montreEffets = true;
       JF.sons.bip('ok');
       render();
+      // Tomber à zéro est TOUT l'enjeu du bilan : ça ne doit pas passer
+      // inaperçu au milieu de quatre jetons qui bougent.
+      if (JF.effets) {
+        K().compteurs.forEach(function (c) {
+          if (avant[c.id] > 0 && st.compteurs[c.id] === 0) {
+            JF.effets.toast(c.nom + ' est tombé à zéro', 'alerte', 3000);
+            JF.sons.bip('deception');
+          }
+        });
+      }
     } else if (act === 'suite') {
       if (st.s < K().situations.length - 1) {
         st.s++; st.choix = null; st.montreEffets = false;
@@ -312,6 +328,15 @@ JF.Ecrans = (function () {
       st.phase = 'bilan';
       JF.store.ajouter('ecrans', calculerScore());
       render();
+      if (JF.effets) {
+        if (aucunAZero()) {
+          JF.sons.bip('celebration');
+          JF.effets.confettis({ nombre: 150, duree: 3800 });
+          JF.effets.toast('Objectif atteint · aucun compteur à zéro', 'ok', 3600);
+        } else {
+          JF.sons.bip('deception');
+        }
+      }
     } else if (act === 'rejouer') {
       JF.store.setPseudo('');
       location.hash = 'accueil';

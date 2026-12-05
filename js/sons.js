@@ -44,6 +44,7 @@ JF.sons = (function () {
   function basculer() {
     actif = !actif;
     try { JF.store.ecrireReglage('son', actif); } catch (e) { /* mémoire seule */ }
+    if (!actif) toutArreter();   // un son long ne survit pas à la coupure
     if (actif) { demarrer(); bip('ok'); }
     majBouton();
     return actif;
@@ -144,6 +145,7 @@ JF.sons = (function () {
   };
 
   var audios = {};        // nom -> HTMLAudioElement, ou false si indisponible
+  var enCours = {};       // nom -> le clone en train de jouer, pour pouvoir l'arrêter
 
   function precharger() {
     if (!window.Audio) return;
@@ -169,10 +171,30 @@ JF.sons = (function () {
       // Un clone permet deux déclenchements rapprochés sans se couper.
       var n = a.cloneNode();
       n.volume = a.volume;
+      enCours[nom] = n;
       var p = n.play();
       if (p && p.catch) p.catch(function () { /* refus du navigateur : tant pis */ });
       return true;
     } catch (e) { return false; }
+  }
+
+  /* Couper un son long avant sa fin.
+
+     Indispensable pour le décompte : counter.mp3 dure 8,1 s, soit plus que
+     les 10 dernières secondes d'un dossier. Sans ça, un animateur qui met en
+     pause ou qui saute au dossier suivant garderait un décompte qui court
+     tout seul par-dessus l'écran suivant. */
+  function arreter(nom) {
+    var n = enCours[nom];
+    if (!n) return false;
+    try { n.pause(); n.currentTime = 0; } catch (e) { /* déjà fini */ }
+    enCours[nom] = null;
+    return true;
+  }
+
+  /* Tout couper : changement de jeu, retour à l'accueil, son coupé. */
+  function toutArreter() {
+    Object.keys(enCours).forEach(arreter);
   }
 
   var VIBRATIONS = {
@@ -239,6 +261,7 @@ JF.sons = (function () {
   return {
     bip: bip, vibrer: vibrer, basculer: basculer, allume: allume,
     demarrer: demarrer, majBouton: majBouton,
+    arreter: arreter, toutArreter: toutArreter,
     // exposés pour les tests : savoir si un moment passe par un fichier
     echantillons: ECHANTILLONS,
     echantillonPret: function (nom) { return !!audios[nom]; }

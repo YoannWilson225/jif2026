@@ -33,7 +33,9 @@ JF.DetectiveOfficiel = (function () {
   function etapes() { return ETAPES[dos().n]; }
   function etape() { return etapes()[st.sub.e]; }
 
-  function stopTimer() { if (timer) clearInterval(timer); timer = null; }
+  function stopTimer() {
+    st && (st.urgence = false);
+    try { JF.sons.arreter('decompte'); } catch (e) { /* sons indisponibles */ } if (timer) clearInterval(timer); timer = null; }
 
   /* ---------- découpage du SMS du dossier 1 ----------
      Les 6 passages à toucher sont repérés dans le texte officiel par recherche
@@ -83,6 +85,13 @@ JF.DetectiveOfficiel = (function () {
       if (!st || st.enPause) return;
       var r = Math.max(0, Math.ceil((st.fin - Date.now()) / 1000));
       majChrono(r);
+      // Les dix dernières secondes se voient du fond de la salle, et
+      // s'entendent une seule fois : counter.mp3 est un lit de 8,1 s, pas un
+      // tic. stopTimer() le coupe si on met en pause ou si on saute.
+      if (r <= 10 && !st.urgence) {
+        st.urgence = true;
+        JF.sons.bip('decompte');
+      }
       // Le coup de pouce n'apparaît qu'après la minute prévue par le guide.
       if (!st.pouce && st.phase === 'jeu' && Date.now() - st.debut >= K().coupDePouceApres * 1000) {
         st.pouce = true; render();
@@ -95,6 +104,8 @@ JF.DetectiveOfficiel = (function () {
     if (!el) return;
     el.textContent = Math.floor(r / 60) + ':' + ('0' + r % 60).slice(-2);
     el.classList.toggle('urgent', r <= 30 && !st.enPause);
+    // Les dix dernières secondes doivent se voir du fond de la salle.
+    el.classList.toggle('tres-urgent', r <= 10 && !st.enPause);
     el.classList.toggle('pause', !!st.enPause);
     if (st.enPause) el.title = 'Chrono en pause'; else el.removeAttribute('title');
   }
@@ -412,7 +423,7 @@ JF.DetectiveOfficiel = (function () {
     }).join('');
     if (s.ouvert) {
       return '<section class="ecran centre final"><p class="etape">' + (s.timeout ? 'Temps écoulé' : 'Enveloppe ouverte') + '</p>' +
-        '<h1>Le mot est ' + esc(k.final.mot) + '</h1>' +
+        '<h1>Le mot est <span class="mot-final">' + esc(k.final.mot) + '</span></h1>' +
         '<h2>Les cinq réflexes cyber</h2><ol class="regles">' +
         k.reflexes.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ol>' +
         '<div class="diplome"><p class="dip-t">Diplôme de Cyber Détectives</p>' +
@@ -500,9 +511,17 @@ JF.DetectiveOfficiel = (function () {
     st.lettres[st.d] = d.lettre;
     st.res = { pts: pts, timeout: !!timeout };
     st.phase = 'resultat';
-    JF.sons.bip('lettre');
+    JF.sons.bip(timeout ? 'tempsEcoule' : 'lettre');
     render();
     window.scrollTo(0, 0);
+    if (JF.effets) {
+      JF.effets.toast(timeout
+        ? 'Temps écoulé · lettre ' + d.lettre + ' tout de même'
+        : 'Lettre ' + d.lettre + ' gagnée · +' + pts + ' points', timeout ? 'alerte' : 'ok');
+      // Salve mesurée : ça arrive quatre fois, l'enveloppe finale doit rester
+      // le moment le plus fort.
+      if (!timeout) JF.effets.confettis({ nombre: 55, duree: 1700 });
+    }
   }
 
   /* Règle du kit : « Accepter si F et C sont en premier (F 1er, C 2e).
@@ -533,10 +552,30 @@ JF.DetectiveOfficiel = (function () {
     s.pose.push(i); s.erreur = false;
     if (s.pose.length === 4) {
       var mot = s.pose.map(function (k) { return s.tuiles[k]; }).join('');
-      if (mot === K().final.mot) { stopTimer(); s.ouvert = true; JF.sons.bip('enveloppe'); }
-      else { s.essais++; s.erreur = true; s.pose = []; JF.sons.bip('ko'); }
+      if (mot === K().final.mot) {
+        stopTimer(); s.ouvert = true; JF.sons.bip('enveloppe');
+        render();
+        celebrerLeMot();
+        return;
+      }
+      s.essais++; s.erreur = true; s.pose = []; JF.sons.bip('ko');
     }
     render();
+  }
+
+  /* Le moment de la photo de groupe : le mot se compose lettre par lettre,
+     chaque lettre sonne, et la célébration tombe quand le mot est entier. */
+  function celebrerLeMot() {
+    if (!JF.effets) return;
+    var hote = document.querySelector('.mot-final');
+    if (!hote) return;
+    JF.effets.confettis({ nombre: 170, duree: 4200 });
+    JF.effets.composer(hote, K().final.mot,
+      function () { JF.sons.bip('lettre'); },
+      function () {
+        JF.sons.bip('celebration');
+        JF.effets.toast('Mot trouvé : ' + K().final.mot, 'ok', 3600);
+      });
   }
 
   function avancerEtape() {

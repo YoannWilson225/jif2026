@@ -30,6 +30,7 @@ SUITES = [
     ("journee.py",       "notation de Ma Journee 24h, legende, bannieres", False),
     ("animateur.py",     "panneau animateur : appui long, pause, reglages", False),
     ("sons.py",          "sons Web Audio, vibrations, coupure du son", False),
+    ("effets.py",        "bandeaux, confettis, echantillons, http ET file://", True),
     ("affichage.py",     "1024x768 et 768x1024 : debordement et cibles 44 px", True),
     ("polices.py",       "polices embarquees, zero appel externe", False),
     ("affiches.py",      "QR, affiches A4, telephone 360x740 et tablette", True),
