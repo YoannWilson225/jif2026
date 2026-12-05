@@ -245,6 +245,64 @@ Deux garde-fous en sont sortis :
   **plausible** de l'instabilité de `polices.py`, à reconfirmer en rejouant,
   pas à décréter.
 
+## Le « game feel » : deux couches de son, et des effets séparés (5 déc.)
+
+Concepts repris du quiz de l'équipe (`venancekpro/quiz-innovation`), **pas son
+code** : leur stack est Next/React/Tailwind/framer-motion, la nôtre est du
+JavaScript classique sans build qui doit s'ouvrir par `file://`. Rien n'était
+copiable en l'état — seuls les **sons** et les **idées** l'étaient.
+
+### Les sons : deux couches, et il ne faut pas les mélanger
+
+- **Les cinq sons de retour** (`ok`, `ko`, `notif`, `lettre`, `enveloppe`)
+  restent **entièrement synthétisés**. Ils partent des dizaines de fois par
+  partie : latence nulle, et rien qui puisse ne pas se charger. `tests/sons.py`
+  vérifie la **forme exacte** de chacun — nombre d'oscillateurs, fréquences,
+  motifs de vibration. Les remplacer par des fichiers ferait rougir une dizaine
+  d'assertions parfaitement légitimes.
+- **Les moments rares** passent par des échantillons dans `sons/` :
+  `celebration`, `tempsEcoule`, `decompte`, `deception`, `clic`. Chacun a un
+  **repli synthétisé** : fichier absent, `file://` capricieux, navigateur qui
+  refuse — le moment sonne quand même.
+
+**Les durées sont mesurées, pas supposées**, et la mesure a corrigé deux
+erreurs de mappage :
+
+| Fichier | Durée | Ce que ça impose |
+|---|---|---|
+| `counter.mp3` | 8,1 s | Un **lit** de décompte, pas un tic. D'où `JF.sons.arreter()` : sans lui, un animateur qui met en pause garde un décompte qui court par-dessus l'écran suivant. |
+| `success.mp3` | 3,36 s | Bien trop long pour une bonne réponse. Confirme la couche 1. |
+| `click.mp3` | 0,91 s | Trop long pour un clic : **non câblé** sur les boutons. |
+| `celebration.mp3` | 3,55 s | Taillé pour l'écran final. |
+
+`ambient.mp3` (5,3 Mo) et `transition.mp3` (**0 octet, vide**) sont écartés.
+`success.mp3` et `error.mp3` sont en cache sans être utilisés, pour qu'un
+re-mappage soit une ligne dans `sons.js` sans toucher au service worker.
+
+### `js/effets.js` : des effets, zéro règle de jeu
+
+`toast()`, `confettis()`, `composer()`. Les moteurs les appellent ou les
+ignorent ; on peut tout retirer sans toucher à une partie.
+
+Trois règles qui ne se négocient pas :
+
+- **`textContent`, jamais `innerHTML`.** Le nom d'équipe est tapé par des ados.
+- **`pointer-events:none`** sur les bandeaux et le canvas. Un effet qui vole un
+  clic à l'animateur en pleine partie serait grave.
+- **« Mouvement réduit » supprime l'animation**, il ne la ralentit pas.
+
+**Piège à connaître :** `composer()` crée **tous** les `<span>` avec leurs
+lettres d'un coup et n'anime que l'opacité. Le texte complet est donc dans le
+DOM dès le départ — c'est ce qui permet à `parcours.py` de lire « Le mot est
+STOP » sans attendre la fin de l'animation. Si on change ça pour ajouter les
+lettres une par une, `parcours.py` tombe, et à juste titre.
+
+**Mutation non comportementale rencontrée ici :** neutraliser l'arrêt du canvas
+dans la boucle d'animation ne fait pas rougir le test, parce que le filet
+`setTimeout(fin, duree + 1500)` le retire quand même. Il faut couper **les
+deux** chemins pour voir le rouge. Même famille de piège que la pause des
+Détectives.
+
 ## Conventions
 
 - Chaque jeu expose `start(root)` et `stop()`. `app.js` appelle `stop()` à chaque
@@ -389,7 +447,7 @@ et mesuré ; la question n'est plus ouverte, elle est reportée après le
 ## Tester
 
 ```
-python tests/tout.py                       # les 9 suites, en série, ~3 min
+python tests/tout.py                       # les 11 suites, en série, ~5 min
 python tests/tout.py <projet> <captures>
 ```
 
@@ -404,6 +462,7 @@ python tests/tout.py <projet> <captures>
 | `polices.py` | polices embarquées appliquées, **zéro appel externe** |
 | `hors_ligne.py` | le jeu tourne **serveur éteint** |
 | `serveur_fuite.py` | `serveur.py` ne sert que les fichiers du jeu |
+| `effets.py` | bandeaux, confettis, échantillons — **en http ET en `file://`**, plus le mouvement réduit |
 
 Le chemin de Chrome est détecté automatiquement (variable `JF_CHROME` pour le
 forcer). Les suites sont lancées **en série** : deux navigateurs en parallèle

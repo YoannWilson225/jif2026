@@ -156,7 +156,9 @@ js/data-journee.js    contenu du jeu bonus
 js/data-detective.js  contenu des anciennes variantes
 js/store.js           pseudo, classement, réglages (localStorage + repli mémoire)
 js/pwa.js             service worker et plein écran (sans effet en file://)
-js/sons.js            sons Web Audio, vibrations, coupure du son
+js/sons.js            sons : synthèse pour les retours, échantillons pour les grands moments
+js/effets.js          bandeaux, confettis, mot composé lettre par lettre
+sons/                 7 échantillons courts (584 Ko)
 js/animateur.js       panneau animateur (appui long de 2 s sur le titre)
 js/app.js             routes par hash (#ecrans, #detective, #journee, #classement)
 
@@ -164,7 +166,7 @@ docs/JOUR-J.md        la fiche des animateurs, avec les réponses
 qr-affiche.html       les deux affiches A4 à imprimer
 qr*.png               les QR codes
 
-tests/tout.py         lance les 10 suites
+tests/tout.py         lance les 11 suites
 outils/               polices, icônes, QR, barème, mesure au vidéoprojecteur
 ```
 
@@ -174,14 +176,15 @@ outils/               polices, icônes, QR, barème, mesure au vidéoprojecteur
 python tests/tout.py
 ```
 
-Dix suites, en série, environ 5 minutes. Elles couvrent : le parcours complet
+Onze suites, en série, environ 5 minutes. Elles couvrent : le parcours complet
 des trois jeux et des anciennes variantes, les réponses attendues de chaque
 dossier, les effets des compteurs comparés au fichier source, la composition du
 fil de vidéos, la notation de Ma Journée 24h, le panneau animateur, les sons,
 l'affichage en 1024×768, 768×1024, 360×740 et 740×360, les polices, le
 fonctionnement hors ligne serveur éteint **et la complétude du cache** (les
 26 fichiers promis par `sw.js`), le fait que `serveur.py` ne laisse rien
-fuiter, et le site publié.
+fuiter, le site publié, et les effets de jeu — bandeaux, confettis, échantillons
+sonores — vérifiés **en http et en `file://`**, mouvement réduit compris.
 
 Il faut Playwright (`pip install playwright`) et Chrome. Le chemin de Chrome est
 détecté automatiquement ; la variable `JF_CHROME` permet de le forcer.
