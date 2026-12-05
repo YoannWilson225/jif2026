@@ -359,3 +359,31 @@ main{max-width:960px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 60
 .grand-ecran .pied .ghost,.grand-ecran .pts,.grand-ecran .minutes{display:none}
 .grand-ecran .cd{font-size:40px}
 .grand-ecran .case,.grand-ecran .tuile{width:104px;height:120px;font-size:64px}
+
+/* ===== Effets de jeu (js/effets.js) ===================================== */
+/* Bandeaux : lisibles du fond de la salle, jamais cliquables. */
+.bandeaux{position:fixed;top:14px;left:0;right:0;z-index:60;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;padding:0 16px}
+.bandeau{pointer-events:none;max-width:min(92vw,720px);background:var(--card);color:var(--ink);border-radius:16px;padding:14px 22px;font:800 22px "Baloo 2",Nunito,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.22);border-inline-start:10px solid var(--det);animation:bandeau-entre .34s cubic-bezier(.2,1.4,.4,1)}
+.bandeau-ok{border-inline-start-color:var(--ok)}
+.bandeau-alerte{border-inline-start-color:var(--ko)}
+.bandeau-info{border-inline-start-color:var(--or)}
+.bandeau.part{animation:bandeau-part .3s ease-in forwards}
+@keyframes bandeau-entre{from{opacity:0;transform:translateY(-22px) scale(.94)}}
+@keyframes bandeau-part{to{opacity:0;transform:translateY(-14px) scale(.97)}}
+
+/* Confettis : par-dessus tout, et transparent aux clics. */
+.confettis{position:fixed;inset:0;z-index:70;pointer-events:none}
+
+/* Un mot qui se compose lettre par lettre. */
+.lettre-mot{display:inline-block;opacity:0;transform:translateY(14px) scale(.8)}
+.lettre-mot.vue{opacity:1;transform:none;transition:opacity .28s ease-out,transform .28s cubic-bezier(.2,1.5,.4,1)}
+
+/* Au vidéoprojecteur, tout ça doit se voir de loin. */
+.grand-ecran .bandeau{font-size:34px;padding:20px 32px;border-inline-start-width:14px;max-width:min(92vw,1000px)}
+.grand-ecran .bandeaux{top:22px;gap:14px}
+
+/* Mouvement réduit : on supprime, on ne ralentit pas. */
+@media (prefers-reduced-motion:reduce){
+  .bandeau,.bandeau.part{animation:none}
+  .lettre-mot{opacity:1;transform:none;transition:none}
+}

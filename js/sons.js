@@ -1,6 +1,18 @@
-/* Sons courts et vibrations, entièrement synthétisés avec Web Audio.
-   Aucun fichier audio : rien à télécharger, rien à mettre en cache, et le
-   dossier du jeu ne grossit pas.
+/* Sons courts et vibrations.
+
+   DEUX COUCHES, et c'est volontaire :
+
+   1. Les cinq sons de retour (ok, ko, notif, lettre, enveloppe) restent
+      ENTIÈREMENT SYNTHÉTISÉS avec Web Audio. Ils partent des dizaines de
+      fois par partie : il leur faut une latence nulle, et ils ne doivent
+      jamais manquer. Aucun fichier, donc rien qui puisse ne pas se charger.
+   2. Les moments rares et spectaculaires (célébration finale, fin de chrono,
+      décompte, déception, clic) utilisent des ÉCHANTILLONS dans `sons/`.
+      Là, la production sonore compte plus que la latence.
+
+   Chaque échantillon a un repli synthétisé : si le fichier ne se charge pas
+   — ouverture par file://, fichier absent, navigateur qui refuse — le moment
+   sonne quand même. Le jeu ne devient jamais muet.
 
    Cinq sons, volontairement très différents les uns des autres, parce qu'au
    milieu du bruit d'un stand on les distingue plus par leur forme que par
@@ -50,6 +62,7 @@ JF.sons = (function () {
         maitre.connect(ctx.destination);
       }
       if (ctx.state === 'suspended') ctx.resume();
+      precharger();
       pret = true;
       return ctx;
     } catch (e) { return null; }
@@ -92,15 +105,87 @@ JF.sons = (function () {
         note(f, i * 0.085, i === 3 ? 0.34 : 0.11, 'triangle', 0.8);
       });
       note(1568, 0.34, 0.3, 'sine', 0.3);
+    },
+
+    /* ---- replis des échantillons ----
+       Jamais entendus quand les fichiers de `sons/` se chargent. Ils existent
+       pour que le jeu garde son relief en ouverture directe par file://. */
+    clic: function () {
+      note(880, 0, 0.035, 'sine', 0.3);
+    },
+    celebration: function () {
+      [523, 659, 784, 1047, 1319].forEach(function (f, i) {
+        note(f, i * 0.07, 0.3, 'triangle', 0.75);
+      });
+      note(2093, 0.42, 0.5, 'sine', 0.25);
+    },
+    deception: function () {
+      note(392, 0, 0.22, 'triangle', 0.5, 330);
+      note(294, 0.2, 0.42, 'triangle', 0.45, 196);
+    },
+    decompte: function () {
+      note(1046, 0, 0.05, 'square', 0.3);
+    },
+    tempsEcoule: function () {
+      note(440, 0, 0.16, 'square', 0.5);
+      note(330, 0.15, 0.16, 'square', 0.5);
+      note(220, 0.3, 0.42, 'square', 0.55, 110);
     }
   };
+
+  /* ---------- échantillons ----------
+     Le nom du fichier est la seule chose à changer pour re-mapper un son. */
+  var ECHANTILLONS = {
+    clic:        { f: 'click.mp3',          v: 0.45 },
+    celebration: { f: 'celebration.mp3',    v: 0.95 },
+    deception:   { f: 'disappointment.mp3', v: 0.6 },
+    decompte:    { f: 'counter.mp3',        v: 0.5 },
+    tempsEcoule: { f: 'timeover.mp3',       v: 0.85 }
+  };
+
+  var audios = {};        // nom -> HTMLAudioElement, ou false si indisponible
+
+  function precharger() {
+    if (!window.Audio) return;
+    Object.keys(ECHANTILLONS).forEach(function (nom) {
+      if (audios[nom] !== undefined) return;
+      try {
+        var a = new Audio('sons/' + ECHANTILLONS[nom].f);
+        a.preload = 'auto';
+        a.volume = ECHANTILLONS[nom].v;
+        // Un fichier qui ne se charge pas bascule définitivement sur la
+        // synthèse, sans réessayer à chaque son.
+        a.addEventListener('error', function () { audios[nom] = false; });
+        audios[nom] = a;
+      } catch (e) { audios[nom] = false; }
+    });
+  }
+
+  /* Renvoie true si l'échantillon est vraiment parti. */
+  function jouerEchantillon(nom) {
+    var a = audios[nom];
+    if (!a) return false;
+    try {
+      // Un clone permet deux déclenchements rapprochés sans se couper.
+      var n = a.cloneNode();
+      n.volume = a.volume;
+      var p = n.play();
+      if (p && p.catch) p.catch(function () { /* refus du navigateur : tant pis */ });
+      return true;
+    } catch (e) { return false; }
+  }
 
   var VIBRATIONS = {
     ok: 18,
     ko: [38, 42, 38],
     notif: 14,
     lettre: [26, 36, 26],
-    enveloppe: [34, 44, 34, 44, 70]
+    enveloppe: [34, 44, 34, 44, 70],
+    clic: 8,
+    celebration: [40, 50, 40, 50, 90],
+    deception: [60, 60, 60],
+    decompte: 10,
+    tempsEcoule: [90, 60, 90]
   };
 
   function vibrer(motif) {
@@ -113,7 +198,10 @@ JF.sons = (function () {
     if (!actif) return;
     if (!pret && !demarrer()) return;
     try {
-      if (MOTIFS[nom]) MOTIFS[nom]();
+      // L'échantillon d'abord quand il en existe un ; sinon, ou s'il échoue,
+      // le motif synthétisé. Les cinq sons de retour n'ont pas d'échantillon
+      // et passent donc toujours par la synthèse.
+      if (!(ECHANTILLONS[nom] && jouerEchantillon(nom)) && MOTIFS[nom]) MOTIFS[nom]();
     } catch (e) { /* un son raté ne doit jamais casser une partie */ }
     if (VIBRATIONS[nom] != null) vibrer(VIBRATIONS[nom]);
   }
@@ -150,6 +238,9 @@ JF.sons = (function () {
 
   return {
     bip: bip, vibrer: vibrer, basculer: basculer, allume: allume,
-    demarrer: demarrer, majBouton: majBouton
+    demarrer: demarrer, majBouton: majBouton,
+    // exposés pour les tests : savoir si un moment passe par un fichier
+    echantillons: ECHANTILLONS,
+    echantillonPret: function (nom) { return !!audios[nom]; }
   };
 })();

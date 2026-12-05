@@ -9,7 +9,7 @@
    À CHAQUE MODIFICATION D'UN FICHIER DU JEU : incrémenter VERSION ci-dessous,
    sinon les tablettes déjà installées garderont l'ancienne version en cache. */
 
-var VERSION = 'jf-v3';
+var VERSION = 'jf-v4';
 
 var FICHIERS = [
   './',
@@ -30,6 +30,7 @@ var FICHIERS = [
   './js/detective.js',
   './js/detective-officiel.js',
   './js/ecrans.js',
+  './js/effets.js',
   './js/animateur.js',
   './js/app.js',
   './js/pwa.js',
@@ -37,7 +38,14 @@ var FICHIERS = [
   './icons/icone-192.png',
   './icons/icone-512.png',
   './icons/icone-maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './sons/click.mp3',
+  './sons/success.mp3',
+  './sons/error.mp3',
+  './sons/celebration.mp3',
+  './sons/disappointment.mp3',
+  './sons/counter.mp3',
+  './sons/timeover.mp3'
 ];
 
 self.addEventListener('install', function (e) {
